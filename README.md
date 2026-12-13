@@ -2,7 +2,7 @@
 
 正式站 [teach.takalawang.dev](https://teach.takalawang.dev) · [題庫清冊](https://teach.takalawang.dev/coverage.csv)
 
-首次開站可選報考類別與練習科目，按「開始練習」免登入作答。之後可從「我的」調整每日練習設定。題庫的篩選不影響每日練習。每日一回最多 10 題，依到期錯題、其他到期題、未作答題目排序。題庫可自選年度、科目和題型，點開試卷後能逐題練習或計時模擬考。舊考題採當時規定，答題時請注意法規版本。
+首次開站點選報考類別，再點科目即開始作答，免登入。之後可從「我的」調整每日練習設定。題庫的篩選不影響每日練習。每日一回最多 10 題，依到期錯題、其他到期題、未作答題目排序。題庫可自選年度、科目和題型，可直接整卷練習、練習篩選結果或計時模擬考。舊考題採當時規定，答題時請注意法規版本。
 
 ## 帳號與隱私
 
@@ -59,6 +59,4 @@ npm run build
 
 登入正式站後應以同一個 Google 帳號驗證跨裝置同步。
 
-本機通過 5 項 Vitest 測試，Chromium 模擬寬度 320、375、390、430、1360 px，WebKit 與 Chromium 測試訪客重整、篩選、模擬考交卷和關鍵字搜尋，Chromium 測試離線重開。axe-core 對四個主頁初始狀態未報錯。尚未進行實體 iPhone 或 Android 驗收、完整 WCAG 人工稽核、負載測試及逐題人工校對。
-
-本機瀏覽器回歸測試需先安裝 Playwright 的 Chromium 與 WebKit，並將本機伺服器啟動於 localhost:8787。執行 node tools/mobile.cjs 與 node tools/account.cjs。後者會建立並刪除一個本機測試帳號。
+使用 npm test 驗證題庫與抽題。啟動本機服務後，執行 node tools/account.cjs 驗證訪客與無效登入請求。安裝 Playwright Chromium 及 WebKit 後執行 node tools/mobile.cjs 測試類別選科、立即回饋、模擬考改答與交卷、題庫篩選和申論。可在指令後指定本機網址，預設為 http://localhost:8787 。尚未進行實體手機驗收或逐題人工校對。

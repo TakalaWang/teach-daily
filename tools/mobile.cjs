@@ -1,58 +1,95 @@
 const { chromium, webkit } = require("@playwright/test"),
   assert = require("node:assert/strict");
-const url = "http://localhost:8787";
 (async () => {
-  for (let kind of ["webkit", "chrome"]) {
-    const b =
-      kind === "webkit" ? await webkit.launch({}) : await chromium.launch({});
+  for (const browser of [chromium, webkit]) {
+    const b = await browser.launch();
     try {
-      const c = await b.newContext({
-        viewport: { width: 375, height: 812 },
-        isMobile: true,
-        hasTouch: true,
-      });
-      const p = await c.newPage();
-      p.setDefaultTimeout(8000);
-      p.on("pageerror", (e) => console.error("ERROR", e.message));
-      p.on("dialog", (d) => d.accept());
-      const click = (s) => p.getByText(s, { exact: true }).first().click();
-      await p.goto(url);
-      await p.locator(".stem").waitFor();
-      await p.getByLabel("報考類科").selectOption("40");
-      await p.locator(".choices button").first().click();
-      await click("確認答案");
-      await p.locator(".result").waitFor();
-      await p.reload();
-      await p.locator(".stem").waitFor();
-      assert.equal(await p.locator(".result").count(), 0);
-      await p.locator("footer").getByText("題庫").click();
-      await p.getByLabel("年度").selectOption({ label: "108 年第2次" });
-      await p.getByLabel("報考類科").selectOption("40");
-      await p.locator("summary").first().click();
-      await click("模擬考");
-      await p.locator(".choices button").first().click();
-      await click("下一題");
-      await click("交卷");
-      await p.locator(".sheet .primary").click();
-      await p.getByText("本回完成", { exact: true }).waitFor();
-      console.log(kind, "exam ok");
-      await p.locator("footer").getByText("題庫").click();
-      await p.getByLabel("關鍵字").fill("皮亞傑");
-      await p.locator("summary").first().click();
-      await click("練習這題");
-      await p.locator(".stem").waitFor();
-      console.log(kind, "search ok");
-      if (kind === "chrome") {
-        await c.setOffline(true);
+      for (const width of [390, 1280, 320]) {
+        const p = await b.newPage({
+          viewport: { width, height: 844 },
+          isMobile: width < 600,
+        });
+        p.setDefaultTimeout(15000);
+        p.on("pageerror", (e) => {
+          throw e;
+        });
+        p.on("dialog", (dialog) => dialog.accept());
+        const click = (t) => p.getByText(t, { exact: true }).first().click();
+        const snap = async (name) => {
+          if (
+            !(await p.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ))
+          )
+            assert.fail("overflow " + width + name);
+        };
+        await p.goto(process.argv[2] || "http://localhost:8787");
+        await p.locator(".categories").waitFor();
+        await snap("welcome");
+        await click("國小");
+        await snap("subjects");
+        await click("數學能力測驗");
+        await p.locator(".stem").waitFor();
+        await p.locator(".choices button").first().click();
+        await p.locator(".result").waitFor();
+        await click("下一題");
         await p.reload();
         await p.locator(".stem").waitFor();
-        console.log("offline ok");
+        assert(
+          (await p.locator("article").innerText()).includes("數學能力測驗"),
+        );
+        await p
+          .locator(width > 760 ? "header nav" : "footer nav")
+          .getByText("模擬考")
+          .click();
+        await snap("exams");
+        await click("開始計時");
+        await p.locator(".choices button").first().click();
+        await p.locator(".choices button").nth(1).click();
+        assert.equal(await p.locator(".result").count(), 0);
+        await snap("quiz");
+        await click("標記");
+        await click("下一題");
+        await click("交卷");
+        await p.locator(".sheet").waitFor();
+        await snap("review");
+        await p
+          .locator(".sheet .numbers")
+          .last()
+          .getByText("1", { exact: true })
+          .click();
+        assert.equal(
+          await p
+            .locator(".choices button")
+            .nth(1)
+            .getAttribute("aria-pressed"),
+          "true",
+        );
+        await click("交卷");
+        await p.locator(".sheet button.primary").click();
+        await p.getByText("模擬考結果").waitFor();
+        await p
+          .locator(width > 760 ? "header nav" : "footer nav")
+          .getByText("題庫")
+          .click();
+        await snap("papers");
+        await p.getByLabel(/^題型 ·/).click();
+        await click("非選擇題");
+        await p.getByLabel("關鍵字").fill("林老師參加研習後");
+        await p.locator(".paper-actions button").first().click();
+        await p.locator("textarea").fill("申論作答測試");
+        await click("完成作答");
+        await p.locator(".example summary").click();
+        console.log(width, "passed");
+        if (browser === chromium) {
+          await p.context().setOffline(true);
+          await p.reload();
+          await p.locator(".stem").waitFor();
+        }
+        await p.close();
       }
     } finally {
       await b.close();
     }
   }
-})().catch((e) => {
-  console.error(e);
-  process.exitCode = 1;
-});
+})();

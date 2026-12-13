@@ -1,8 +1,6 @@
-import { Example } from "./ui";
-import { officialExample } from "./example";
 import { useState } from "react";
-import { Search, Shuffle, Clock3, BookOpen, ChevronDown } from "lucide-react";
-import { Group, label, Line, title, date, letters } from "./ui";
+import { Search, Shuffle, ChevronDown } from "lucide-react";
+import { Filter, Group, label, Line, title, date } from "./ui";
 import {
   shuffle,
   history,
@@ -13,6 +11,58 @@ import {
 } from "./study";
 type Start = (qs: Q[], name: string, minutes?: number) => void;
 type Props = { all: Q[]; start: Start; d: Data; group: string };
+export function Exams({
+  papers,
+  all,
+  group,
+  choose,
+  start,
+}: {
+  papers: Paper[];
+  all: Q[];
+  group: string;
+  choose: (v: string) => void;
+  start: Start;
+}) {
+  const available = papers.filter(
+    (p) => p.key && p.mins && (!group || p.groups.includes(group)),
+  );
+  const years = [...new Set(available.map((p) => p.year))];
+  const [year, setYear] = useState(years[0]);
+  const current = years.includes(year) ? year : years[0];
+  return (
+    <section className="exam-list">
+      <h1>模擬考</h1>
+      <div className="filters">
+        <Group v={group} set={choose} />
+        <Filter name="年度" value={current} options={years} set={setYear} />
+      </div>
+      {available
+        .filter((p) => p.year === current)
+        .map((p) => (
+          <div className="paper-row row" key={p.id}>
+            <div>
+              <h3>{p.sub}</h3>
+              <small>
+                {label(p)} · {p.qs.length} 題 · {p.mins} 分鐘
+              </small>
+            </div>
+            <button
+              onClick={() =>
+                start(
+                  all.filter((q) => q.p === p),
+                  "模擬考",
+                  p.mins,
+                )
+              }
+            >
+              開始計時
+            </button>
+          </div>
+        ))}
+    </section>
+  );
+}
 export function Library({
   all,
   start,
@@ -24,14 +74,14 @@ export function Library({
 }: {
   papers: Paper[];
   choose: (v: string) => void;
-  open: (p: Paper) => void;
+  open: (p: Paper, answer?: boolean) => void;
 } & Props) {
   const [year, Y] = useState(""),
     [sub, S] = useState(""),
     [type, T] = useState(""),
     [state, F] = useState(""),
     [text, U] = useState(""),
-    [count, N] = useState(10),
+    [count, N] = useState("10 題"),
     [limit, L] = useState(24);
   const seen = new Set(history(d).map((a) => a.q));
   const eligible = papers.filter(
@@ -54,19 +104,11 @@ export function Library({
           .toLowerCase()
           .includes(word)),
   );
-  const filtered = !!(word || type || state);
+  const matches = Map.groupBy(list, (q) => q.p);
+  const results = eligible.filter((p) => matches.has(p));
   return (
     <section>
       <h1>歷屆題庫</h1>
-      <p>民國 94–115 年 · {papers.length} 份試卷與範例</p>
-      <button
-        onClick={() => start(
-          all.filter(q => officialExample(q) && q.p.groups.includes(group === "40" ? "40" : "30")),
-          "官方範例練習"
-        )}
-      >
-        練習官方範例題 · 評量即學習 →
-      </button>
       <div className="search">
         <Search />
         <input
@@ -77,149 +119,101 @@ export function Library({
         />
       </div>
       <div className="filters">
-        <Group v={group} set={choose} />
-        <select
-          aria-label="年度"
+        <Group
+          v={group}
+          set={(v) => {
+            choose(v);
+            S("");
+          }}
+        />
+        <Filter
+          name="年度"
           value={year}
-          onChange={(e) => Y(e.target.value)}
-        >
-          <option value="">全部年度</option>
-          {[...new Set(papers.map((p) => p.year))].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </select>
-        <select
-          aria-label="科目"
+          options={["", ...new Set(papers.map((p) => p.year))]}
+          set={Y}
+        />
+        <Filter
+          name="科目"
           value={sub}
-          onChange={(e) => S(e.target.value)}
-        >
-          <option value="">全部科目</option>
-          {[...new Set(papers.map((p) => p.sub))].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </select>
-        <select
-          aria-label="題型"
+          options={[
+            "",
+            ...new Set(
+              papers
+                .filter((p) => !group || p.groups.includes(group))
+                .map((p) => p.sub),
+            ),
+          ]}
+          set={S}
+        />
+        <Filter
+          name="題型"
           value={type}
-          onChange={(e) => T(e.target.value)}
-        >
-          <option value="">所有題型</option>
-          <option>選擇題</option>
-          <option>非選擇題</option>
-        </select>
-        <select
-          aria-label="作答狀態"
+          options={["", "選擇題", "非選擇題"]}
+          set={T}
+        />
+        <Filter
+          name="狀態"
           value={state}
-          onChange={(e) => F(e.target.value)}
-        >
-          <option value="">作答狀態</option>
-          <option>未作答</option>
-          <option>已作答</option>
-        </select>
+          options={["", "未作答", "已作答"]}
+          set={F}
+        />
       </div>
       <div className="row tools">
-        <select
-          aria-label="練習題數"
+        <Filter
+          name="題數"
           value={count}
-          onChange={(e) => N(+e.target.value)}
-        >
-          {[5, 10, 20, 30, 50].map((n) => (
-            <option value={n} key={n}>
-              {n} 題
-            </option>
-          ))}
-        </select>
+          options={[5, 10, 20, 30, 50].map((n) => n + " 題")}
+          set={N}
+        />
         <button
           className="primary"
           disabled={!list.length}
-          onClick={() => start(shuffle(list).slice(0, count), "自訂練習")}
+          onClick={() =>
+            start(shuffle(list).slice(0, parseInt(count)), "自訂練習")
+          }
         >
           <Shuffle />
           隨機練習
         </button>
       </div>
       <small>
-        符合 {list.length} 題 · 107 年僅有範例題。歷屆法規請以當年度為準。
+        {results.length} 份試卷 · {list.length} 題
       </small>
-      {!list.length && <p>沒有符合的題目，請放寬篩選條件。</p>}
-      {filtered
-        ? list.slice(0, limit).map((q) => (
-            <details key={q.id}>
-              <summary>
-                {q.t.slice(0, 60)}
-                <small>{title(q)}</small>
-              </summary>
-              <p>{q.t}</p>
-              {q.o.map((o, i) => (
-                <p key={i}>
-                  {letters[i]}　{o}
+      {results.slice(0, limit).map((p) => {
+        const qs = matches.get(p)!;
+        const full = qs.length === p.qs.length;
+        return (
+          <div className="paper-row" key={p.id}>
+            <h3>
+              {p.year}　{p.sub}
+            </h3>
+            <small>
+              {label(p)} · {qs.length} 題
+              {p.key && full ? " · " + p.mins + " 分鐘" : ""}
+            </small>
+            <div className="paper-actions">
+              <button onClick={() => start(qs, full ? "整卷練習" : "篩選練習")}>
+                {full ? "整卷練習" : "練習 " + qs.length + " 題"}
+              </button>
+              {p.key && full && (
+                <button onClick={() => start(qs, "模擬考試", p.mins)}>
+                  模擬考
+                </button>
+              )}
+              <button onClick={() => open(p)}>原卷</button>
+              {p.key && <button onClick={() => open(p, true)}>答案</button>}
+            </div>
+            {word &&
+              qs.map((q) => (
+                <p key={q.id}>
+                  {q.o.length ? "" : "非選"}
+                  {q.n}. {q.t}
                 </p>
               ))}
-              <button onClick={() => start([q], "單題練習")}>練習這題</button>
-              {officialExample(q) ? (
-                <Example q={q} />
-              ) : (
-                <details>
-                  <summary>查看答案</summary>
-                  {q.a === "*" ? "送分" : q.a || "未提供標準答案"}
-                </details>
-              )}
-            </details>
-          ))
-        : eligible.slice(0, limit).map((p) => (
-            <details key={p.id}>
-              <summary>
-                {p.year}　{p.sub}
-                <small>
-                  {label(p)} · {p.qs.length} 題 ·{" "}
-                  {p.key ? p.mins + " 分鐘" : "範例題"}
-                </small>
-              </summary>
-              <div className="tools">
-                <button
-                  onClick={() =>
-                    start(
-                      list.filter((q) => q.p === p),
-                      "整卷練習",
-                    )
-                  }
-                >
-                  <BookOpen />
-                  整卷練習
-                </button>
-                {p.key && (
-                  <button
-                    onClick={() =>
-                      start(
-                        list.filter((q) => q.p === p),
-                        "模擬考試",
-                        p.mins,
-                      )
-                    }
-                  >
-                    <Clock3 />
-                    模擬考
-                  </button>
-                )}
-                <button onClick={() => open(p)}>檢視原卷</button>
-              </div>
-              <div className="numbers">
-                {list
-                  .filter((q) => q.p === p)
-                  .map((q) => (
-                    <button
-                      className={seen.has(q.id) ? "picked" : ""}
-                      key={q.id}
-                      onClick={() => start([q], "單題練習")}
-                    >
-                      {q.o.length ? "" : "非"}
-                      {q.n}
-                    </button>
-                  ))}
-              </div>
-            </details>
-          ))}
-      {(filtered ? list : eligible).length > limit && (
+          </div>
+        );
+      })}
+      {results.length > limit && (
         <button className="outline" onClick={() => L(limit + 36)}>
           載入更多
           <ChevronDown />

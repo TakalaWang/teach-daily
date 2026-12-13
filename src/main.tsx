@@ -19,8 +19,7 @@ import {
   ChevronRight,
   LogIn,
   Timer,
-  BookOpenText,
-  RotateCcw,
+  X,
 } from "lucide-react";
 import {
   type Q,
@@ -52,11 +51,11 @@ import {
   label,
   date,
 } from "./ui";
-import { Library, Reviews, Stats } from "./library";
+import { Exams, Library, Reviews, Stats } from "./library";
 import "./style.css";
 const root = createRoot(document.getElementById("root")!);
-const tabs = ["今日", "題庫", "複習", "我的"],
-  icons = [Sun, BookOpen, History, UserRound];
+const tabs = ["練習", "題庫", "複習", "我的", "模擬考"],
+  icons = [Sun, BookOpen, History, UserRound, Timer];
 let papers: Paper[], all: Q[], by: Map<string, Q>;
 function summary(a: Attempt) {
   return a.ok === null ? "已記錄" : a.ok ? "答對" : "答錯";
@@ -230,10 +229,11 @@ function App({ initial }: { initial: Account }) {
     close();
     scrollTo(0, 0);
   }
-  function commit(end = false) {
+  function commit(end = false, choice?: string) {
     const at = Date.now(),
       x = { ...r, checked: { ...r.checked }, picks: { ...r.picks } },
       changes: Change[] = [];
+    if (choice) x.picks[q.id] = { ...pick, v: choice };
     for (const id of end ? r.ids : [q.id]) {
       if (x.checked[id]) continue;
       const item = by.get(id)!,
@@ -275,7 +275,7 @@ function App({ initial }: { initial: Account }) {
     setCategory(pref);
     setSubject(sub);
     const changes: Change[] = [];
-    if (save && active) {
+    if ((save && active) || (exam && !r.end)) {
       changes.push(["practice_sessions", r.id, r]);
       for (const row of mine) {
         changes.push(["attempts", row.id, row]);
@@ -291,6 +291,7 @@ function App({ initial }: { initial: Account }) {
         configured ? sub : localStorage.subject,
       );
       R(next);
+      if (next.deadline) go(0);
     }
     if (!configured && localStorage.subject != null)
       changes.push(
@@ -325,9 +326,7 @@ function App({ initial }: { initial: Account }) {
     write([["bookmarks", q.id, !d.bookmarks[q.id] || null]]);
   }
   const groupsUI = <Group v={group} set={choose} />;
-  const setup = (
-    <Setup all={all} group={category} subject={subject} begin={begin} />
-  );
+  const setup = <Setup all={all} begin={begin} />;
   const range =
     (groups[category] || "全部類別") + " · " + (subject || "全部科目");
   const login = (
@@ -336,14 +335,24 @@ function App({ initial }: { initial: Account }) {
       {active ? "登入並儲存本回" : "登入以同步紀錄"}
     </button>
   );
+  const wrong = mine.filter((a) => a.ok === false).map((a) => by.get(a.q)!);
+  const missing = r.ids.filter((id) =>
+    exam ? !r.picks[id]?.v.trim() : !r.checked[id],
+  );
+  const flagged = r.ids.filter((id) => r.picks[id]?.flag);
   const switchTab = (i: number) => {
+    if (exam && !r.end && i !== 0) {
+      H("確認交卷");
+      return;
+    }
     B(false);
     go(i);
   };
   const attempts = (x: Q) => records.filter((a) => a.q === x.id);
   const toolbar = (
     <nav>
-      {tabs.map((s, i) => {
+      {[0, 4, 1, 2, 3].map((i) => {
+        const s = tabs[i];
         const Icon = icons[i];
         return (
           <button
@@ -379,7 +388,7 @@ function App({ initial }: { initial: Account }) {
             <img src="/logo.svg" alt="" />
             教檢日常
           </button>
-          {!focused && toolbar}
+          {!focused && (!exam || r.end) && toolbar}
           <div className="actions">
             <button aria-label="閱讀設定" onClick={() => H("閱讀設定")}>
               <Settings2 />
@@ -407,18 +416,36 @@ function App({ initial }: { initial: Account }) {
       <main>
         {tab === 0 && welcome && (
           <section className="welcome">
-            <h1>今天想練哪一科？</h1>
             {setup}
-            {!user && (
-              <small>免登入即可練習 · 使用 Google 登入可保存紀錄</small>
-            )}
+            <button className="exam-entry" onClick={() => switchTab(4)}>
+              <Timer />
+              模擬考
+              <ChevronRight />
+            </button>
+            <a
+              className="policy"
+              href="/privacy"
+              target="_blank"
+              rel="noopener"
+            >
+              隱私權政策
+            </a>
           </section>
         )}
+        {tab === 4 && <Exams {...{ papers, all, group, choose, start }} />}
         {tab === 0 && !welcome && !r.end && (
           <>
-            <div className="row session">
-              <button onClick={() => (focused ? switchTab(1) : H("練習設定"))}>
-                {focused ? <ChevronLeft /> : <Sun />}
+            <div className={exam ? "row session timed" : "row session"}>
+              <button
+                onClick={() =>
+                  exam
+                    ? H("題號導覽")
+                    : focused
+                      ? switchTab(r.title === "每日練習" ? 0 : 1)
+                      : H("練習設定")
+                }
+              >
+                {exam ? null : focused ? <ChevronLeft /> : <Sun />}
                 {r.title}
               </button>
               {!focused && r.title === "每日練習" && (
@@ -434,8 +461,10 @@ function App({ initial }: { initial: Account }) {
               <button aria-label="題號導覽" onClick={() => H("題號導覽")}>
                 {exam && (
                   <>
-                    <Timer />
-                    {Math.floor(sec / 60)}:{String(sec % 60).padStart(2, "0")}　
+                    <span className="clock">
+                      <Timer />
+                      {Math.floor(sec / 60)}:{String(sec % 60).padStart(2, "0")}
+                    </span>
                   </>
                 )}
                 <b>{r.i + 1}</b> / {r.ids.length}
@@ -472,15 +501,7 @@ function App({ initial }: { initial: Account }) {
                   />
                 </button>
               </div>
-              {q.c && (
-                <details className="reading">
-                  <summary>
-                    <BookOpenText />
-                    閱讀題組與情境
-                  </summary>
-                  <p>{q.c}</p>
-                </details>
-              )}
+              {q.c && <p className="reading">{q.c}</p>}
               <h1 className="stem">{q.t}</h1>
               {!q.simple &&
                 (q.o.length > 0 ||
@@ -513,12 +534,24 @@ function App({ initial }: { initial: Account }) {
                         }
                         onClick={() => {
                           B(true);
-                          update({ v: l });
+                          if (exam) update({ v: l });
+                          else {
+                            commit(false, l);
+                            requestAnimationFrame(() =>
+                              document
+                                .querySelector(".result")
+                                ?.scrollIntoView({ block: "nearest" }),
+                            );
+                          }
                         }}
                       >
                         <b>{l}</b>
                         <span>{!o || o === l ? "選項 " + l : o}</span>
-                        {(selected || correct) && <Check />}
+                        {selected && checked && ok === false ? (
+                          <X />
+                        ) : (
+                          (correct || (selected && !exam)) && <Check />
+                        )}
                       </button>
                     );
                   })}
@@ -547,7 +580,7 @@ function App({ initial }: { initial: Account }) {
                   )}
                 </>
               )}
-              {!checked && !!q.o.length && (
+              {!exam && !checked && !!q.o.length && (
                 <div className="row confidence">
                   <label>
                     <input
@@ -597,21 +630,7 @@ function App({ initial }: { initial: Account }) {
                     </a>
                   )}
                   {ok === false && (
-                    <select
-                      aria-label="錯誤原因"
-                      value={pick.reason || ""}
-                      onChange={(e) => {
-                        const reason = e.target.value;
-                        saveRound(
-                          {
-                            ...r,
-                            picks: { ...r.picks, [q.id]: { ...pick, reason } },
-                          },
-                          [["notes", q.id + ":" + r.id, reason]],
-                        );
-                      }}
-                    >
-                      <option value="">我為什麼答錯？</option>
+                    <div className="reasons" role="group" aria-label="錯誤原因">
                       {[
                         "觀念不熟",
                         "粗心",
@@ -619,9 +638,27 @@ function App({ initial }: { initial: Account }) {
                         "容易混淆",
                         "時間不足",
                       ].map((s) => (
-                        <option key={s}>{s}</option>
+                        <button
+                          key={s}
+                          aria-pressed={pick.reason === s}
+                          onClick={() => {
+                            const reason = pick.reason === s ? "" : s;
+                            saveRound(
+                              {
+                                ...r,
+                                picks: {
+                                  ...r.picks,
+                                  [q.id]: { ...pick, reason },
+                                },
+                              },
+                              [["notes", q.id + ":" + r.id, reason || null]],
+                            );
+                          }}
+                        >
+                          {s}
+                        </button>
                       ))}
-                    </select>
+                    </div>
                   )}
                   {!q.o.length && (
                     <>
@@ -672,7 +709,7 @@ function App({ initial }: { initial: Account }) {
               >
                 <ChevronLeft />
               </button>
-              {!exam && !checked ? (
+              {!exam && !checked && !q.o.length ? (
                 <button
                   className="primary"
                   disabled={!pick.v.trim()}
@@ -685,7 +722,7 @@ function App({ initial }: { initial: Account }) {
                     );
                   }}
                 >
-                  {q.o.length ? "確認答案" : "完成作答"}
+                  完成作答
                   <ArrowRight />
                 </button>
               ) : (
@@ -696,18 +733,27 @@ function App({ initial }: { initial: Account }) {
                       ? nav(r.i + 1)
                       : exam
                         ? H("確認交卷")
-                        : commit(true)
+                        : missing.length
+                          ? H("確認交卷")
+                          : commit(true)
                   }
                 >
-                  {r.i + 1 < r.ids.length ? "下一題" : "完成本回"}
+                  {r.i + 1 < r.ids.length
+                    ? !pick.v && !exam
+                      ? "跳過"
+                      : "下一題"
+                    : exam
+                      ? "檢查並交卷"
+                      : "完成本回"}
                   <ArrowRight />
                 </button>
               )}
-              {exam && <button onClick={() => H("確認交卷")}>交卷</button>}
+              {exam && r.i + 1 < r.ids.length && (
+                <button onClick={() => H("確認交卷")}>交卷</button>
+              )}
             </div>
             {!focused && !user && (
               <small className="hint">
-                免登入練習 · 登入後可保存作答紀錄 ·{" "}
                 <a
                   style={{ display: "inline", textDecoration: "underline" }}
                   href="/privacy"
@@ -722,23 +768,40 @@ function App({ initial }: { initial: Account }) {
         )}
         {tab === 0 && !welcome && r.end && (
           <section>
-            <h1>本回完成</h1>
+            <h1>{exam ? "模擬考結果" : "本回完成"}</h1>
+            {exam && (
+              <p>
+                {q.p.year} · {q.p.sub} · 用時{" "}
+                {Math.ceil((r.end - r.start) / 60000)} 分鐘
+              </p>
+            )}
             <p>
               答對 {mine.filter((a) => a.ok).length} 題 · 答錯{" "}
               {mine.filter((a) => a.ok === false).length} 題 · 未計分{" "}
               {mine.filter((a) => a.ok === null).length} 題 · 未答{" "}
               {r.ids.length - mine.length} 題
             </p>
+            {wrong.length > 0 && (
+              <button
+                className="primary"
+                onClick={() => start(wrong, "錯題複習")}
+              >
+                重練錯題 · {wrong.length} 題
+              </button>
+            )}
             {!user && login}
             <button
-              className="primary"
+              className={wrong.length ? "outline" : "primary"}
               onClick={() =>
-                start(daily(all, d, category, subject), "每日練習")
+                exam
+                  ? switchTab(4)
+                  : start(daily(all, d, category, subject), "每日練習")
               }
             >
-              再練一回
+              {exam ? "選擇試卷" : "再練一回"}
               <ArrowRight />
             </button>
+            <Line go={() => H("練習設定")}>選擇練習範圍</Line>
             {r.ids.map((id, i) => (
               <Line
                 key={id}
@@ -819,7 +882,7 @@ function App({ initial }: { initial: Account }) {
           </section>
         )}
       </main>
-      {!focused && <footer>{toolbar}</footer>}
+      {!focused && (!exam || r.end) && <footer>{toolbar}</footer>}
       {sheet && (
         <Sheet name={sheet} close={close}>
           {sheet === "登入" && <Login save={save} done={logged} />}
@@ -888,6 +951,7 @@ function App({ initial }: { initial: Account }) {
                 {r.ids.map((id, i) => (
                   <button
                     key={id}
+                    aria-current={r.i === i ? "step" : undefined}
                     className={r.picks[id]?.v ? "picked" : ""}
                     onClick={() => nav(i)}
                   >
@@ -896,21 +960,40 @@ function App({ initial }: { initial: Account }) {
                   </button>
                 ))}
               </div>
-              <Line go={() => H("確認交卷")}>結束並查看結果</Line>
-              <Line go={() => switchTab(1)}>返回題庫</Line>
+              <Line go={() => H("確認交卷")}>
+                {exam ? "檢查並交卷" : "結束練習"}
+              </Line>
+              {!exam && <Line go={() => switchTab(1)}>返回題庫</Line>}
             </>
           )}
           {sheet === "確認交卷" && (
             <>
               <p>
-                還有{" "}
-                {
-                  r.ids.filter((id) =>
-                    exam ? !r.picks[id]?.v : !r.checked[id],
-                  ).length
-                }{" "}
-                題未完成。確定結束本回？
+                已答 {r.ids.length - missing.length} / {r.ids.length} 題
               </p>
+              {[
+                { label: "未答", ids: missing },
+                { label: "已標記", ids: flagged },
+              ].map(
+                ({ label, ids }) =>
+                  ids.length > 0 && (
+                    <div key={label}>
+                      <strong>
+                        {label} · {ids.length}
+                      </strong>
+                      <div className="numbers">
+                        {ids.map((id) => (
+                          <button
+                            key={id}
+                            onClick={() => nav(r.ids.indexOf(id))}
+                          >
+                            {r.ids.indexOf(id) + 1}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ),
+              )}
               <button className="primary" onClick={() => commit(true)}>
                 確認交卷
               </button>
@@ -976,10 +1059,14 @@ function App({ initial }: { initial: Account }) {
               <button onClick={() => original(detail.p)}>查看原卷</button>
               <button
                 className="primary"
-                onClick={() => start([detail], "單題練習")}
+                onClick={() =>
+                  start(
+                    all.filter((q) => q.p === detail.p),
+                    "整卷練習",
+                  )
+                }
               >
-                <RotateCcw />
-                重新練習
+                整卷練習
               </button>
             </div>
           )}

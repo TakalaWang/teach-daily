@@ -1,20 +1,29 @@
 import { useState } from "react";
-import { ArrowRight, Check } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { groups, type Q } from "./study";
 
 export function Setup({
   all,
-  group,
-  subject,
   begin,
 }: {
   all: Q[];
-  group: string;
-  subject: string;
   begin: (group: string, subject: string) => void;
 }) {
-  const [category, select] = useState(group);
-  const [course, pick] = useState(subject);
+  const [category, select] = useState<string | null>(null);
+  if (category === null)
+    return (
+      <div className="setup">
+        <h1>選擇類別</h1>
+        <div className="categories">
+          {["30", "40", "10", "21", "22", ""].map((id) => (
+            <button key={id} onClick={() => select(id)}>
+              {groups[id] || "全部類別"}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+
   const subjects = new Set(
     all
       .filter(
@@ -28,39 +37,21 @@ export function Setup({
   );
   return (
     <div className="setup">
-      <fieldset>
-        <legend>報考類別</legend>
-        <div className="categories">
-          {["30", "40", "10", "21", "22", ""].map((id) => (
-            <button
-              key={id}
-              aria-pressed={category === id}
-              onClick={() => {
-                if (category !== id) {
-                  select(id);
-                  pick("");
-                }
-              }}
-            >
-              {category === id && <Check size={15} />}
-              {groups[id] || "全部類別"}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      <label>
-        練習科目
-        <select value={course} onChange={(e) => pick(e.target.value)}>
-          <option value="">全部科目</option>
-          {[...subjects].map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
-      </label>
-      <p>每回 10 題，先複習範圍內的到期錯題，再補新題。</p>
-      <button className="primary" onClick={() => begin(category, course)}>
-        開始練習 <ArrowRight size={19} />
-      </button>
+      <div className="row">
+        <button aria-label="返回選擇類別" onClick={() => select(null)}>
+          <ChevronLeft size={18} />
+          {groups[category] || "全部類別"}
+        </button>
+        <h1>選擇科目</h1>
+      </div>
+      <div className="subjects">
+        {["", ...subjects].map((s) => (
+          <button key={s} onClick={() => begin(category, s)}>
+            {s || "全部科目"}
+            <ChevronRight size={17} />
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

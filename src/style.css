@@ -425,7 +425,6 @@ input[type="checkbox"] {
   background: var(--pink);
   color: var(--error);
 }
-.result select,
 .result small {
   margin-top: 10px;
 }
@@ -475,24 +474,7 @@ summary:has(small):before {
   background: var(--calm);
   border: 0;
   border-radius: 10px;
-  padding: 0 14px;
-}
-.reading summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  min-height: 44px;
-  color: var(--accent);
-}
-.reading summary:after {
-  margin-left: auto;
-}
-.reading p {
-  font-size: var(--reading);
-  padding-bottom: 16px;
-  color: var(--ink);
-  line-height: 1.9;
+  padding: 14px;
 }
 .line {
   width: 100%;
@@ -536,8 +518,8 @@ textarea {
   display: flex;
   gap: 8px;
 }
-.filters select {
-  flex: 1 1 130px;
+.filters .filter {
+  flex: 1 1 auto;
   min-width: 0;
 }
 .numbers,
@@ -861,67 +843,254 @@ textarea {
   max-width: 520px;
   margin: auto;
 }
-.welcome h1 {
-  margin-bottom: 22px;
+
+.setup h1 {
+  font-size: 22px;
+  line-height: 44px;
+  margin: 0;
 }
-.setup {
+.setup .row {
+  flex-direction: row-reverse;
+}
+.setup .row button {
+  gap: 3px;
+}
+.categories,
+.subjects {
   display: grid;
-  gap: 20px;
-}
-.setup legend,
-.setup label {
-  font-weight: 650;
-  font-size: 16px;
-}
-.setup select {
-  display: block;
-  width: 100%;
-  margin-top: 10px;
-  font-weight: 400;
-  min-height: 48px;
+  gap: 10px;
+  margin-top: 16px;
 }
 .categories {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.categories button,
+.subjects button {
+  min-height: 54px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  border-radius: 13px;
+  font-size: 16px;
+  font-weight: 600;
 }
 .categories button {
-  min-height: 48px;
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  font-size: 15px;
-  gap: 3px;
-  justify-content: center;
+  min-height: 66px;
 }
-.categories [aria-pressed="true"] {
-  border-color: var(--accent);
-  color: var(--accent);
+.subjects button {
+  padding: 8px 16px;
+  justify-content: space-between;
+  text-align: left;
+}
+.subjects button:first-child {
   background: var(--wash);
-  font-weight: 650;
+  border-color: transparent;
 }
-.setup p {
-  margin: 0;
-  font-size: 14px;
-  color: var(--soft);
+.categories button:active,
+.subjects button:active {
+  background: var(--wash);
 }
-.setup .primary {
-  width: 100%;
-}
-.welcome small {
-  display: block;
-  margin-top: 14px;
-  text-align: center;
-}
-@media (max-width: 400px) {
-  .categories {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (hover: hover) {
+  .categories button:hover,
+  .subjects button:hover {
+    border-color: var(--accent);
+    background: var(--wash);
   }
-}
-
-.setup label {
-  display: block;
 }
 .session > button {
   flex-shrink: 0;
+}
+.paper-row {
+  padding: 18px 0 14px;
+  border-top: 1px solid var(--rule);
+  margin-top: 10px;
+}
+.paper-row h3 {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.55;
+}
+.paper-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.paper-actions button {
+  padding: 0 11px;
+  border-radius: 10px;
+  min-height: 44px;
+  background: var(--calm);
+}
+.paper-actions button:first-child {
+  background: var(--solid);
+  color: white;
+}
+.paper-row p {
+  font-size: 15px;
+  margin: 10px 0;
+  white-space: pre-line;
+}
+p.reading {
+  white-space: pre-line;
+  font-size: var(--reading);
+  line-height: 1.75;
+}
+@media (max-width: 380px) {
+  .paper-actions button {
+    padding: 0 8px;
+    font-size: 14px;
+  }
+}
+.exam-entry {
+  width: 100%;
+  padding: 0 20px;
+  margin-top: 26px;
+  min-height: 60px;
+  color: var(--accent);
+  background: var(--wash);
+  border-radius: 14px;
+  font-size: 18px;
+  font-weight: 650;
+}
+.exam-entry svg:last-child {
+  margin-left: auto;
+}
+.policy {
+  font-size: 12px;
+  color: var(--soft);
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 16px;
+}
+.setup h1 {
+  letter-spacing: 0.04em;
+  font-size: 25px;
+}
+.filter,
+.reasons button {
+  border: 1px solid var(--rule);
+  padding: 8px 13px;
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+}
+.filter::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid var(--accent);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  margin: -3px 3px 0 2px;
+}
+.sheet .subjects button:first-child {
+  background: var(--paper);
+  border-color: var(--rule);
+}
+.sheet button[aria-pressed="true"],
+.sheet .subjects button[aria-pressed="true"],
+.reasons button[aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.reasons button {
+  background: var(--paper);
+  padding: 6px 10px;
+  font-size: 14px;
+}
+.numbers [aria-current] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.exam-list .filters {
+  margin: 15px 0 20px;
+}
+.exam-list .paper-row {
+  margin: 0;
+  min-height: 94px;
+}
+.exam-list .paper-row button {
+  background: var(--solid);
+  color: white;
+  flex-shrink: 0;
+  padding: 0 14px;
+  border-radius: 11px;
+}
+.exam-list small {
+  font-variant-numeric: tabular-nums;
+  display: block;
+  margin-top: 4px;
+}
+.session {
+  font-variant-numeric: tabular-nums;
+}
+.result {
+  scroll-margin-bottom: 96px;
+}
+@media (min-width: 761px) and (max-width: 1020px) {
+  nav button {
+    padding: 0 6px;
+    gap: 5px;
+  }
+  nav {
+    gap: 3px;
+  }
+  .bar {
+    padding: 0 14px;
+  }
+  .actions {
+    gap: 4px;
+  }
+}
+@media (max-width: 370px) {
+  .session button[aria-label] {
+    gap: 4px;
+  }
+  .session {
+    gap: 4px;
+  }
+  .session button:first-child {
+    font-size: 15px;
+  }
+  .exam-list .paper-row button {
+    padding: 0 10px;
+  }
+}
+
+.timed {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 2;
+  border-bottom: 1px solid var(--rule);
+  padding: 3px 0;
+}
+.clock {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-right: 12px;
+  border-right: 1px solid var(--rule);
+  margin-right: 5px;
+  color: var(--accent);
+  font-weight: 650;
+}
+@media (max-width: 760px) {
+  .timed {
+    background: var(--paper);
+  }
+}
+@media (max-width: 360px) {
+  .clock svg {
+    display: none;
+  }
 }

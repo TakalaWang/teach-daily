@@ -68,20 +68,59 @@ export function Line({
     </button>
   );
 }
+export function Filter({
+  name,
+  value,
+  options,
+  set,
+}: {
+  name: string;
+  value: string;
+  options: string[];
+  set: (value: string) => void;
+}) {
+  const [open, show] = useState(false);
+  const label = (v: string) =>
+    name === "類別" ? groups[v] || "全部類別" : v || "全部" + name;
+  return (
+    <>
+      <button
+        className="filter"
+        aria-label={name + " · " + label(value)}
+        aria-haspopup="dialog"
+        onClick={() => show(true)}
+      >
+        {label(value)}
+      </button>
+      {open && (
+        <Sheet name={name} close={() => show(false)}>
+          <div className={name === "科目" ? "subjects" : "categories"}>
+            {options.map((v) => (
+              <button
+                key={v}
+                aria-pressed={v === value}
+                onClick={() => {
+                  set(v);
+                  show(false);
+                }}
+              >
+                {label(v)}
+              </button>
+            ))}
+          </div>
+        </Sheet>
+      )}
+    </>
+  );
+}
 export function Group({ v, set }: { v: string; set: (v: string) => void }) {
   return (
-    <select
-      aria-label="報考類科"
+    <Filter
+      name="類別"
       value={v}
-      onChange={(e) => set(e.target.value)}
-    >
-      <option value="">全部類科</option>
-      {Object.entries(groups).map(([k, s]) => (
-        <option key={k} value={k}>
-          {s}
-        </option>
-      ))}
-    </select>
+      set={set}
+      options={["", "30", "40", "10", "21", "22"]}
+    />
   );
 }
 export function Original({
