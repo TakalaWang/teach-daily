@@ -116,22 +116,15 @@ export function Group({ v, set }: { v: string; set: (v: string) => void }) {
     />
   );
 }
-export function Original({
-  p,
-  answer = false,
-}: {
-  p: Paper;
-  answer?: boolean;
-}) {
+export function Original({ p }: { p: Paper }) {
   return (
     <>
       <p>
         {p.year} · {label(p)} · {p.sub}
       </p>
       <small>點選圖片可開新頁放大。離線時只能檢視已載入的頁面。</small>
-      {Array.from({ length: answer ? p.keys : p.pages }, (_, i) => {
-        const href =
-          "/original/" + (answer ? p.key : p.source) + "/" + i + ".webp";
+      {Array.from({ length: p.pages }, (_, i) => {
+        const href = "/original/" + p.source + "/" + i + ".webp";
         return (
           <a key={href} target="_blank" rel="noreferrer" href={href}>
             <img

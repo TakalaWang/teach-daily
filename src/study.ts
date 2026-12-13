@@ -32,10 +32,8 @@ type Item = {
 export type Q = Item & { id: string; p: Paper; topic: string };
 export type Picked = {
   v: string;
-  unsure?: boolean;
   flag?: boolean;
   reason?: string;
-  easy?: boolean;
   sec?: number;
 };
 export type Round = {
@@ -94,6 +92,7 @@ export const indexBank = (papers: Paper[]) =>
         "",
       ),
       t: q.t
+        .replace(/^請(?:開啟|參閱)原卷.*/u, "請依題圖作答。")
         .replace(
           /^(寫作\(占\d+分\))說明：無須抄題，.{0,160}?題目：/u,
           "$1\n題目：",
@@ -112,13 +111,7 @@ export function review(q: Q, a: Attempt, card?: Card) {
   return scheduler.next(
     card || createEmptyCard(new Date(a.at)),
     new Date(a.at),
-    !a.ok
-      ? Rating.Again
-      : a.unsure
-        ? Rating.Hard
-        : a.easy
-          ? Rating.Easy
-          : Rating.Good,
+    a.ok ? Rating.Good : Rating.Again,
   ).card;
 }
 export function round(qs: Q[], title = "每日練習", mins = 0): Round {
@@ -167,8 +160,7 @@ export function daily(
       (!subject || q.p.sub === subject),
   );
   const due = pool.filter((q) => +new Date(d.review_cards[q.id]?.due) <= now);
-  const rank = (q: Q) =>
-    latest.get(q.id)?.ok === false ? 0 : latest.get(q.id)?.unsure ? 1 : 2;
+  const rank = (q: Q) => (latest.get(q.id)?.ok === false ? 0 : 1);
   due.sort(
     (a, b) =>
       rank(a) - rank(b) ||

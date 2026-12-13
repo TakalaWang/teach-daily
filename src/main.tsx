@@ -1,3 +1,8 @@
+import { QuestionFigure } from "./QuestionFigure";
+import { Welcome } from "./Welcome";
+import Progress from "./smoothui/progress";
+import SmoothButton from "./smoothui/smooth-button";
+import { motion, MotionConfig } from "motion/react";
 import { Install, useInstallation } from "./Install";
 import { ExamReport } from "./ExamReport";
 import { recordTime, duration } from "./timing";
@@ -21,7 +26,7 @@ import {
   FileText,
   Grid2x2,
   ChevronLeft,
-  ChevronRight,
+  ExternalLink,
   LogIn,
   Timer,
   X,
@@ -83,7 +88,8 @@ function App({ initial }: { initial: Account }) {
     [subject, setSubject] = useState<string>(prefs.subject || ""),
     [group, choose] = useState(category),
     [r, R] = useState(() => loadRound(d, category, prefs.subject));
-  const welcome = !r.ids.length;
+  const [home, showHome] = useState(!d.practice_sessions[r.id]);
+  const welcome = home || !r.ids.length;
   const [tab, T] = useState(0),
     [sheet, H] = useState(""),
     [paper, P] = useState<Paper>(),
@@ -92,8 +98,7 @@ function App({ initial }: { initial: Account }) {
   const [online, setOnline] = useState(navigator.onLine);
   const [theme, M] = useState(localStorage.theme || "auto"),
     [font, F] = useState(Number(localStorage.font) || 19);
-  const [now, tick] = useState(Date.now()),
-    [focused, B] = useState(false);
+  const [now, tick] = useState(Date.now());
   const started = useRef(Date.now()),
     ref = useRef(d);
   const q = by.get(r.ids[r.i])!,
@@ -183,7 +188,7 @@ function App({ initial }: { initial: Account }) {
       !confirm("開始新練習會取代訪客的本回進度。確定開始？")
     )
       return;
-    if (user && !welcome && !r.end)
+    if (user && r.ids.length && !r.end)
       write([["practice_sessions", r.id, active ? r : null]]);
     const next = round(qs, s, mins);
     if (user) saveRound(next);
@@ -192,7 +197,7 @@ function App({ initial }: { initial: Account }) {
       D(empty());
       ref.current = empty();
     }
-    B(s !== "每日練習");
+    showHome(false);
     started.current = Date.now();
     tick(Date.now());
     go(0);
@@ -221,9 +226,9 @@ function App({ initial }: { initial: Account }) {
     I(x);
     H("作答詳情");
   }
-  function original(p: Paper, key = false) {
+  function original(p: Paper) {
     P(p);
-    H(key ? "答案卷" : "原始試卷");
+    H("原始試卷");
   }
   function nav(i: number) {
     if (r.deadline && Date.now() >= r.deadline) return commit(true);
@@ -270,7 +275,7 @@ function App({ initial }: { initial: Account }) {
     }
     if (end) {
       x.end = at;
-      B(false);
+      showHome(false);
       go(0);
     }
     saveRound(x, changes);
@@ -303,6 +308,7 @@ function App({ initial }: { initial: Account }) {
         configured ? sub : localStorage.subject,
       );
       R(next);
+      showHome(!a.data.practice_sessions[next.id]);
       if (next.deadline) go(0);
     }
     if (!configured && localStorage.subject != null)
@@ -352,18 +358,25 @@ function App({ initial }: { initial: Account }) {
     exam ? !r.picks[id]?.v.trim() : !r.checked[id],
   );
   const flagged = r.ids.filter((id) => r.picks[id]?.flag);
+  const inExam = exam && !r.end;
+  const selectedTab = tab === 0 && inExam ? 4 : tab;
+  function visitHome() {
+    if (inExam) return H("題號導覽");
+    showHome(true);
+    go(0);
+  }
   const switchTab = (i: number) => {
-    if (exam && !r.end && i !== 0) {
-      H("確認交卷");
+    if (inExam && i !== 4) {
+      H("模擬考進行中");
       return;
     }
-    B(false);
-    go(i);
+    if (i === 0 && r.end) showHome(true);
+    go(inExam ? 0 : i);
   };
   const attempts = (x: Q) => records.filter((a) => a.q === x.id);
   const toolbar = (
     <nav aria-label="主要功能">
-      <TabsRoot value={tab} onValueChange={(v) => switchTab(Number(v))}>
+      <TabsRoot value={selectedTab} onValueChange={(v) => switchTab(Number(v))}>
         <TabsList variant="segment" aria-label="主要功能">
           {[0, 4, 1, 2, 3].map((i) => {
             const Icon = icons[i];
@@ -371,7 +384,7 @@ function App({ initial }: { initial: Account }) {
               <TabsTab
                 key={i}
                 value={i}
-                aria-current={i === tab ? "page" : undefined}
+                aria-current={i === selectedTab ? "page" : undefined}
               >
                 <Icon />
                 {tabs[i]}
@@ -400,11 +413,11 @@ function App({ initial }: { initial: Account }) {
     <>
       <header>
         <div className="bar">
-          <button className="brand" onClick={() => switchTab(0)}>
+          <button className="brand" onClick={visitHome}>
             <img src="/logo.svg" alt="" />
             教檢日常
           </button>
-          {!focused && (!exam || r.end) && toolbar}
+          {toolbar}
           <div className="actions">
             <button aria-label="閱讀設定" onClick={() => H("閱讀設定")}>
               <Settings2 />
@@ -429,24 +442,25 @@ function App({ initial }: { initial: Account }) {
           {sync}
         </button>
       )}
-      <main key={tab}>
+      <main
+        key={
+          tab === 0 ? (welcome ? "welcome" : r.end ? "result" : "round") : tab
+        }
+      >
         {tab === 0 && welcome && (
-          <section className="welcome">
-            {setup}
-            <button className="exam-entry" onClick={() => switchTab(4)}>
-              <Timer />
-              模擬考
-              <ChevronRight />
-            </button>
-            <a
-              className="policy"
-              href="/privacy"
-              target="_blank"
-              rel="noopener"
-            >
-              隱私權政策
-            </a>
-          </section>
+          <Welcome
+            scope={prefs.subject == null ? "選擇類別與科目" : range}
+            resume={!r.end && (active || !!d.practice_sessions[r.id])}
+            start={() => {
+              if (!r.end && (active || d.practice_sessions[r.id])) {
+                showHome(false);
+                return;
+              }
+              begin(category, subject);
+            }}
+            configure={() => H("練習設定")}
+            exam={() => switchTab(4)}
+          />
         )}
         {tab === 4 && <Exams {...{ papers, all, group, choose, start }} />}
         {tab === 0 && !welcome && !r.end && (
@@ -456,15 +470,15 @@ function App({ initial }: { initial: Account }) {
                 onClick={() =>
                   exam
                     ? H("題號導覽")
-                    : focused
-                      ? switchTab(r.title === "每日練習" ? 0 : 1)
-                      : H("練習設定")
+                    : r.title === "每日練習"
+                      ? visitHome()
+                      : switchTab(1)
                 }
               >
-                {exam ? null : focused ? <ChevronLeft /> : <Sun />}
+                {!exam && <ChevronLeft />}
                 {r.title}
               </button>
-              {!focused && r.title === "每日練習" && (
+              {r.title === "每日練習" && (
                 <span className="scope">
                   <button
                     onClick={() => H("練習設定")}
@@ -487,21 +501,16 @@ function App({ initial }: { initial: Account }) {
                 <Grid2x2 />
               </button>
             </div>
-            <div className="track">
-              {r.ids.map((id, i) => (
-                <span
-                  key={id}
-                  className={
-                    i === r.i
-                      ? "current"
-                      : r.checked[id] || r.picks[id]?.v
-                        ? "filled"
-                        : ""
-                  }
-                />
-              ))}
-            </div>
-            <article key={q.id}>
+            <Progress
+              value={r.ids.length - missing.length}
+              max={r.ids.length}
+            />
+            <motion.article
+              key={q.id}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.27, ease: [0.2, 0.8, 0.2, 1] }}
+            >
               <div className="row meta">
                 <span>
                   {q.p.year} · {q.p.sub} · {q.part}第 {q.n} 題
@@ -524,15 +533,7 @@ function App({ initial }: { initial: Account }) {
               <h1 className="stem">
                 <QuestionText text={q.t} />
               </h1>
-              {!q.simple &&
-                (q.o.length > 0 ||
-                  q.p.sub.includes("數學") ||
-                  /下圖|下表|如圖|右圖/.test(q.t)) && (
-                  <button className="notice" onClick={() => original(q.p)}>
-                    <FileText />
-                    圖文排版請對照原卷作答
-                  </button>
-                )}
+              <QuestionFigure q={q} />
               {q.o.length ? (
                 <div className="choices">
                   {q.o.map((o, i) => {
@@ -540,7 +541,10 @@ function App({ initial }: { initial: Account }) {
                       selected = pick.v === l,
                       correct = checked && (q.a.includes(l) || q.a === "*");
                     return (
-                      <button
+                      <motion.button
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.21, delay: i * 0.035 }}
                         disabled={checked}
                         aria-pressed={selected}
                         key={i}
@@ -554,7 +558,6 @@ function App({ initial }: { initial: Account }) {
                               : ""
                         }
                         onClick={() => {
-                          B(true);
                           if (exam) update({ v: l });
                           else {
                             commit(false, l);
@@ -573,7 +576,7 @@ function App({ initial }: { initial: Account }) {
                         ) : (
                           (correct || (selected && !exam)) && <Check />
                         )}
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
@@ -600,30 +603,6 @@ function App({ initial }: { initial: Account }) {
                     </button>
                   )}
                 </>
-              )}
-              {!exam && !checked && !!q.o.length && (
-                <div className="row confidence">
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={!!pick.unsure}
-                      onChange={(e) =>
-                        update({ unsure: e.target.checked, easy: false })
-                      }
-                    />
-                    不太確定
-                  </label>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={!!pick.easy}
-                      onChange={(e) =>
-                        update({ easy: e.target.checked, unsure: false })
-                      }
-                    />
-                    非常熟悉
-                  </label>
-                </div>
               )}
               {checked && (
                 <div
@@ -696,31 +675,17 @@ function App({ initial }: { initial: Account }) {
                   )}
                 </div>
               )}
-              <div className="tools foot">
-                <button onClick={() => original(q.p)}>
-                  <FileText />
-                  原卷
+              {exam && (
+                <button
+                  className="exam-flag"
+                  aria-pressed={!!pick.flag}
+                  onClick={() => update({ flag: !pick.flag })}
+                >
+                  <Flag />
+                  {pick.flag ? "已標記" : "標記"}
                 </button>
-                {checked && q.p.key && (
-                  <button onClick={() => original(q.p, true)}>答案卷</button>
-                )}
-                <button onClick={() => (user ? H("個人筆記") : enter(active))}>
-                  <StickyNote />
-                  筆記
-                </button>
-                {exam ? (
-                  <button onClick={() => update({ flag: !pick.flag })}>
-                    <Flag />
-                    {pick.flag ? "已標記" : "標記"}
-                  </button>
-                ) : (
-                  <button onClick={() => inspect(q)}>
-                    <History />
-                    紀錄
-                  </button>
-                )}
-              </div>
-            </article>
+              )}
+            </motion.article>
             <div className="bottom">
               <button
                 className="prev"
@@ -731,7 +696,8 @@ function App({ initial }: { initial: Account }) {
                 <ChevronLeft />
               </button>
               {!exam && !checked && !q.o.length ? (
-                <button
+                <SmoothButton
+                  variant="solid"
                   className="primary"
                   disabled={!pick.v.trim()}
                   onClick={() => {
@@ -745,9 +711,10 @@ function App({ initial }: { initial: Account }) {
                 >
                   完成作答
                   <ArrowRight />
-                </button>
+                </SmoothButton>
               ) : (
-                <button
+                <SmoothButton
+                  variant="solid"
                   className="primary"
                   onClick={() =>
                     r.i + 1 < r.ids.length
@@ -767,24 +734,12 @@ function App({ initial }: { initial: Account }) {
                       ? "檢查並交卷"
                       : "完成本回"}
                   <ArrowRight />
-                </button>
+                </SmoothButton>
               )}
               {exam && r.i + 1 < r.ids.length && (
                 <button onClick={() => H("確認交卷")}>交卷</button>
               )}
             </div>
-            {!focused && !user && (
-              <small className="hint">
-                <a
-                  style={{ display: "inline", textDecoration: "underline" }}
-                  href="/privacy"
-                  target="_blank"
-                  rel="noopener"
-                >
-                  隱私權政策
-                </a>
-              </small>
-            )}
           </>
         )}
         {tab === 0 && !welcome && r.end && (
@@ -821,6 +776,7 @@ function App({ initial }: { initial: Account }) {
               <ArrowRight />
             </button>
             <Line go={() => H("練習設定")}>選擇練習範圍</Line>
+            <h2 className="result-heading">作答紀錄與筆記</h2>
             {r.ids.map((id, i) => (
               <Line
                 key={id}
@@ -837,12 +793,7 @@ function App({ initial }: { initial: Account }) {
             ))}
           </section>
         )}
-        {tab === 1 && (
-          <Library
-            {...{ papers, all, start, d, group, choose }}
-            open={original}
-          />
-        )}
+        {tab === 1 && <Library {...{ papers, all, start, d, group, choose }} />}
         {tab === 2 && (
           <>
             {!user && login}
@@ -860,6 +811,10 @@ function App({ initial }: { initial: Account }) {
               </>
             )}
             <Install {...installation} />
+            <a className="line" href="/privacy" target="_blank" rel="noopener">
+              隱私權政策
+              <ExternalLink />
+            </a>
             <Line small={range} go={() => H("練習設定")}>
               每日練習設定
             </Line>
@@ -870,6 +825,7 @@ function App({ initial }: { initial: Account }) {
                   <Line
                     key={x.id}
                     go={() => {
+                      showHome(false);
                       R(x);
                       go(0);
                     }}
@@ -880,7 +836,7 @@ function App({ initial }: { initial: Account }) {
                 ))}
             <Stats {...{ all, d, start, inspect }} />
             <Line go={() => H("閱讀設定")}>閱讀設定</Line>
-            <Line go={() => H("資料來源")}>資料來源與隱私</Line>
+            <Line go={() => H("資料來源")}>資料來源</Line>
             {user && (
               <>
                 <Line
@@ -905,7 +861,7 @@ function App({ initial }: { initial: Account }) {
           </section>
         )}
       </main>
-      {!focused && (!exam || r.end) && <footer>{toolbar}</footer>}
+      <footer>{toolbar}</footer>
       {sheet && (
         <Sheet name={sheet} close={close}>
           {sheet === "登入" && <Login save={save} done={logged} />}
@@ -950,9 +906,6 @@ function App({ initial }: { initial: Account }) {
                 target="_blank"
               >
                 試題疑義釋復 ↗
-              </a>
-              <a href="/privacy" target="_blank" rel="noopener">
-                隱私權政策 ↗
               </a>
               <a href="/coverage.csv">下載題庫清冊</a>
               <p>
@@ -1022,25 +975,19 @@ function App({ initial }: { initial: Account }) {
               </button>
             </>
           )}
-          {sheet === "個人筆記" && (
+          {sheet === "模擬考進行中" && (
             <>
-              {note(q.id, "notes", "記下觀念與容易混淆的地方")}
-              <button
-                className="primary"
-                onClick={() => {
-                  if (document.activeElement instanceof HTMLTextAreaElement)
-                    document.activeElement.blur();
-                  close();
-                }}
-              >
-                儲存筆記
+              <p>倒數仍在繼續。交卷後即可切換頁面。</p>
+              <button className="primary" onClick={close}>
+                繼續作答
+              </button>
+              <button className="outline" onClick={() => H("確認交卷")}>
+                檢查並交卷
               </button>
             </>
           )}
           {sheet === "AI 批改指令" && <Prompt q={q} v={pick.v} />}
-          {paper && ["原始試卷", "答案卷"].includes(sheet) && (
-            <Original p={paper} answer={sheet === "答案卷"} />
-          )}
+          {paper && sheet === "原始試卷" && <Original p={paper} />}
           {sheet === "作答詳情" && detail && (
             <div className="stack">
               <small>{title(detail)}</small>
@@ -1064,8 +1011,7 @@ function App({ initial }: { initial: Account }) {
                     {summary(a)} · {date(a.at)} · {a.sec} 秒
                   </summary>
                   <p>
-                    {a.v} {a.unsure ? "（不確定）" : ""}{" "}
-                    {d.notes[detail.id + ":" + a.r]}
+                    {a.v} {d.notes[detail.id + ":" + a.r]}
                   </p>
                   {detail.a && (
                     <p>參考答案　{detail.a === "*" ? "送分" : detail.a}</p>
@@ -1084,8 +1030,21 @@ function App({ initial }: { initial: Account }) {
                   )}
                 </details>
               ))}
-              {d.notes[detail.id] && <p>筆記　{d.notes[detail.id]}</p>}
-              <button onClick={() => original(detail.p)}>查看原卷</button>
+              {user ? (
+                <label className="detail-note">
+                  <span>
+                    <StickyNote />
+                    筆記
+                  </span>
+                  {note(detail.id, "notes", "記下觀念與容易混淆的地方")}
+                </label>
+              ) : (
+                <button onClick={() => enter(active)}>登入後寫筆記</button>
+              )}
+              <button onClick={() => original(detail.p)}>
+                <FileText />
+                查看原卷
+              </button>
               <button
                 className="primary"
                 onClick={() =>
@@ -1109,7 +1068,11 @@ Promise.all([fetch("/bank.json").then((r) => r.json()), account()])
     papers = data as Paper[];
     all = indexBank(papers);
     by = new Map(all.map((q) => [q.id, q]));
-    root.render(<App initial={initial} />);
+    root.render(
+      <MotionConfig reducedMotion="user">
+        <App initial={initial} />
+      </MotionConfig>,
+    );
   })
   .catch(() =>
     root.render(

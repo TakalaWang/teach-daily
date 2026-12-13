@@ -1,0 +1,124 @@
+body:has(.landing) {
+  background:
+    radial-gradient(
+      ellipse 540px 390px at center 35%,
+      var(--wash),
+      transparent
+    ),
+    var(--bg);
+}
+.landing {
+  max-width: 410px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 0;
+  padding: 0 10px;
+  background: none;
+  box-shadow: none;
+  justify-content: center;
+  min-height: calc(100svh - 218px);
+}
+.landing .study-art {
+  width: min(100%, 380px);
+  height: clamp(152px, 31svh, 260px);
+  margin: 0 auto 20px;
+  overflow: visible;
+}
+.landing h1 {
+  font-size: clamp(27px, 7.6vw, 36px);
+  letter-spacing: 0.035em;
+  line-height: 1.35;
+  font-weight: 800;
+}
+.landing .pick-scope {
+  font-size: 15px;
+  color: var(--accent);
+  font-weight: 550;
+  gap: 5px;
+  margin: 5px 0 22px;
+}
+.landing .pick-scope svg {
+  width: 17px;
+  height: 17px;
+}
+.landing .launch,
+.landing .mock-link {
+  border-radius: 20px;
+  width: 100%;
+  min-height: 58px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  gap: 10px;
+}
+.landing .launch {
+  background: var(--solid);
+  color: #103d29;
+  box-shadow:
+    0 4px 0 #79cf91,
+    0 12px 26px #28764619;
+}
+.landing .launch:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #79cf91;
+}
+.landing .mock-link {
+  margin: 18px 0 20px;
+  background: var(--paper);
+  color: var(--accent);
+  border: 1px solid var(--rule);
+}
+.landing .launch:hover {
+  background: #94edac;
+}
+.landing .mock-link:hover {
+  border-color: var(--accent);
+}
+@media (max-width: 760px) {
+  .landing {
+    min-height: calc(100svh - 160px - env(safe-area-inset-bottom));
+  }
+}
+@media (max-height: 680px) {
+  .landing .study-art {
+    height: 24svh;
+    margin-bottom: 10px;
+  }
+  .landing .pick-scope {
+    margin: 0 0 12px;
+  }
+  .landing .launch,
+  .landing .mock-link {
+    min-height: 50px;
+  }
+}
+@keyframes study-float {
+  0%,
+  100% {
+    transform: translateY(3px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(2deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .study-art g[class^="float-"] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: study-float 5s ease-in-out infinite;
+  }
+  .study-art .float-pencil {
+    animation-duration: 3.8s !important;
+    animation-delay: -1.6s !important;
+  }
+  .study-art .float-card {
+    animation-duration: 4.4s !important;
+    animation-delay: -2.8s !important;
+  }
+  .study-art .float-spark {
+    animation-duration: 6.8s !important;
+    animation-delay: -4s !important;
+  }
+}

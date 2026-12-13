@@ -196,23 +196,6 @@ main {
 .row {
   justify-content: space-between;
 }
-.track {
-  display: flex;
-  gap: 5px;
-  margin: 9px 0 23px;
-}
-.track span {
-  height: 5px;
-  border-radius: 5px;
-  flex: 1;
-  background: var(--rule);
-}
-.track .current {
-  background: var(--accent);
-}
-.track .filled {
-  background: #72b99b;
-}
 article,
 section {
   background: var(--paper);
@@ -324,9 +307,6 @@ small {
   background: var(--error);
   color: var(--paper);
 }
-.confidence {
-  padding: 14px 2px 10px;
-}
 label {
   font-size: 15px;
   min-height: 44px;
@@ -349,19 +329,6 @@ input[type="checkbox"] {
 }
 .tools button:not(.primary) {
   padding: 0 6px;
-}
-.foot {
-  border-top: 1px solid var(--rule);
-  padding-top: 8px;
-  margin: 0;
-  gap: 22px;
-}
-.foot button {
-  color: var(--soft);
-  font-size: 14px;
-}
-.foot svg {
-  width: 17px;
 }
 .bottom {
   position: sticky;
@@ -410,9 +377,6 @@ input[type="checkbox"] {
 .tools .primary {
   flex: 1;
   margin: 0;
-}
-.hint {
-  text-align: center;
 }
 .result {
   margin: 16px 0;
@@ -680,13 +644,6 @@ textarea {
   .session button:first-child {
     font-size: 16px;
   }
-  .track {
-    gap: 4px;
-    margin: 3px 0 10px;
-  }
-  .track span {
-    height: 4px;
-  }
   .meta {
     font-size: 13px;
   }
@@ -708,13 +665,6 @@ textarea {
     min-width: 31px;
     line-height: 31px;
   }
-  .confidence {
-    padding: 6px 0;
-  }
-  .foot {
-    gap: 10px;
-    padding-top: 4px;
-  }
   .bottom {
     bottom: calc(var(--nav, 0px) + env(safe-area-inset-bottom));
     padding: 9px 0;
@@ -725,9 +675,6 @@ textarea {
   .prev {
     min-height: 50px;
     padding: 10px;
-  }
-  .hint {
-    font-size: 12px;
   }
   .sheet {
     left: 0;
@@ -749,9 +696,6 @@ textarea {
 @media (max-width: 355px) {
   main {
     padding: 0 12px;
-  }
-  .confidence label {
-    font-size: 14px;
   }
   .tools button:not(.primary) {
     padding: 0 3px;
@@ -810,14 +754,8 @@ textarea {
   .choices button {
     min-height: 60px;
   }
-  .track {
-    margin-bottom: 18px;
-  }
   article {
     padding-top: 18px;
-  }
-  .confidence {
-    padding: 8px 0;
   }
   .bottom {
     padding: 12px 0;
@@ -837,10 +775,6 @@ textarea {
   .session button[aria-label] svg:last-child {
     margin-left: 0;
   }
-}
-.welcome {
-  max-width: 520px;
-  margin: auto;
 }
 
 .setup h1 {
@@ -916,9 +850,13 @@ textarea {
   flex-wrap: wrap;
 }
 .paper-actions button {
-  padding: 0 11px;
-  border-radius: 10px;
-  min-height: 44px;
+  flex: 1;
+  padding: 0 4px;
+  border-radius: 16px;
+  min-height: 66px;
+  white-space: normal;
+  line-height: 1.5;
+  font-weight: 650;
   background: var(--calm);
 }
 .paper-actions button:first-child {
@@ -940,20 +878,6 @@ p.reading {
     padding: 0 8px;
     font-size: 14px;
   }
-}
-.exam-entry {
-  width: 100%;
-  padding: 0 20px;
-  margin-top: 26px;
-  min-height: 60px;
-  color: var(--accent);
-  background: var(--wash);
-  border-radius: 14px;
-  font-size: 18px;
-  font-weight: 650;
-}
-.exam-entry svg:last-child {
-  margin-left: auto;
 }
 .policy {
   font-size: 12px;
@@ -1135,25 +1059,6 @@ footer nav [data-slot="tabs-tab"] {
     display: none;
   }
 }
-.welcome .categories button {
-  min-height: 78px;
-  gap: 10px;
-  letter-spacing: 0.02em;
-  color: var(--ink);
-  font-size: 17px;
-}
-.welcome .categories svg {
-  width: 24px;
-  height: 24px;
-  color: var(--accent);
-}
-.welcome .exam-entry {
-  background: var(--solid);
-  color: #123e29;
-}
-.welcome .subjects button {
-  min-height: 52px;
-}
 .setup h1 {
   font-weight: 700;
   letter-spacing: 0;
@@ -1179,13 +1084,6 @@ footer nav [data-slot="tabs-tab"] {
   }
 }
 @media (max-width: 360px) {
-  .welcome .categories button {
-    gap: 6px;
-    font-size: 15px;
-  }
-  .welcome .categories svg {
-    width: 20px;
-  }
 }
 .question-text {
   min-width: 0;
@@ -1257,7 +1155,6 @@ footer nav [data-slot="tabs-tab"] {
   .result {
     animation: enter-page 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  article,
   .setup {
     animation: enter-question 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
@@ -1274,7 +1171,6 @@ footer nav [data-slot="tabs-tab"] {
   button:not(:disabled):active {
     scale: 0.975;
   }
-  .track span,
   .choices b {
     transition:
       background-color 0.24s,
@@ -1353,4 +1249,90 @@ footer nav [data-slot="tabs-tab"] {
 }
 .time-bar span {
   background: var(--accent);
+}
+[data-slot="progress-track"] {
+  height: 6px;
+  background: var(--rule);
+  margin: 6px 0 18px;
+}
+[data-slot="progress-indicator"] {
+  background: var(--accent);
+}
+.paper-actions button small {
+  display: block;
+  font-size: clamp(11px, 3vw, 13px);
+  font-weight: 450;
+  color: inherit;
+  margin-top: 2px;
+}
+.load-more {
+  width: 100%;
+  justify-content: center;
+  color: var(--accent);
+}
+.detail-note {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+.detail-note span,
+.exam-flag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.exam-flag {
+  padding: 0 12px;
+  border-radius: 14px;
+  margin: 10px 0;
+}
+.exam-flag[aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--accent);
+}
+.result-heading {
+  font-size: 18px;
+  margin: 24px 0 12px;
+}
+@media (max-width: 760px) {
+  footer {
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -5px 22px #174d3210;
+  }
+  .bottom {
+    padding-bottom: 12px;
+  }
+  .choices button {
+    border-radius: 17px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .paper-row,
+  .subjects button,
+  .categories button {
+    animation: enter-question 0.32s ease-out both;
+  }
+  .sheet {
+    animation: slide-up 0.29s cubic-bezier(0.18, 0.8, 0.24, 1);
+  }
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      translate: 0 24px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+.figure {
+  margin: 14px 0;
+}
+.figure summary {
+  color: var(--accent);
+}
+.figure > div {
+  overflow: hidden;
+  border-radius: 12px;
 }

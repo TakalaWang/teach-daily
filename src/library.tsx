@@ -1,7 +1,9 @@
+import { usePages } from "./usePages";
+import SmoothButton from "./smoothui/smooth-button";
 import { ExamReport } from "./ExamReport";
 import { QuestionText } from "./question";
 import { useState } from "react";
-import { Search, Shuffle, ChevronDown } from "lucide-react";
+import { Search, Shuffle } from "lucide-react";
 import { Filter, Group, label, Line, title, date } from "./ui";
 import {
   shuffle,
@@ -72,19 +74,16 @@ export function Library({
   group,
   papers,
   choose,
-  open,
 }: {
   papers: Paper[];
   choose: (v: string) => void;
-  open: (p: Paper, answer?: boolean) => void;
 } & Props) {
   const [year, Y] = useState(""),
     [sub, S] = useState(""),
     [type, T] = useState(""),
     [state, F] = useState(""),
     [text, U] = useState(""),
-    [count, N] = useState("10 題"),
-    [limit, L] = useState(24);
+    [count, N] = useState("10 題");
   const seen = new Set(history(d).map((a) => a.q));
   const eligible = papers.filter(
     (p) =>
@@ -108,6 +107,11 @@ export function Library({
   );
   const matches = Map.groupBy(list, (q) => q.p);
   const results = eligible.filter((p) => matches.has(p));
+  const { limit, more } = usePages(
+    JSON.stringify([group, year, sub, type, state, word]),
+    24,
+    results.length,
+  );
   return (
     <section>
       <h1>歷屆題庫</h1>
@@ -191,19 +195,27 @@ export function Library({
             </h3>
             <small>
               {label(p)} · {qs.length} 題
-              {p.key && full ? " · " + p.mins + " 分鐘" : ""}
             </small>
             <div className="paper-actions">
-              <button onClick={() => start(qs, full ? "整卷練習" : "篩選練習")}>
-                {full ? "整卷練習" : "練習 " + qs.length + " 題"}
-              </button>
+              <SmoothButton
+                variant="soft"
+                onClick={() => start(qs, full ? "整卷練習" : "篩選練習")}
+              >
+                <span>
+                  {full ? "整卷練習" : "練習 " + qs.length + " 題"}
+                  <small>不限時 · 即時訂正</small>
+                </span>
+              </SmoothButton>
               {p.key && full && (
-                <button onClick={() => start(qs, "模擬考", p.mins)}>
-                  開始模擬考
-                </button>
+                <SmoothButton
+                  variant="outline"
+                  onClick={() => start(qs, "模擬考", p.mins)}
+                >
+                  <span>
+                    開始模擬考<small>{p.mins} 分鐘 · 交卷對答案</small>
+                  </span>
+                </SmoothButton>
               )}
-              <button onClick={() => open(p)}>原卷</button>
-              {p.key && <button onClick={() => open(p, true)}>答案</button>}
             </div>
             {word &&
               qs.map((q) => (
@@ -215,12 +227,7 @@ export function Library({
           </div>
         );
       })}
-      {results.length > limit && (
-        <button className="outline" onClick={() => L(limit + 36)}>
-          載入更多
-          <ChevronDown />
-        </button>
-      )}
+      {more}
     </section>
   );
 }
@@ -235,8 +242,7 @@ export function Reviews({
   group,
   inspect,
 }: Props & { inspect: (q: Q) => void }) {
-  const [tab, set] = useState("到期"),
-    [limit, L] = useState(30);
+  const [tab, set] = useState("到期");
   const rows = history(d),
     wrong = new Map<string, number>();
   for (const a of rows)
@@ -245,7 +251,6 @@ export function Reviews({
   const sets: Record<string, Q[]> = {
     到期: [],
     錯題: [],
-    不確定: [],
     收藏: [],
     筆記: [],
     申論: [],
@@ -254,13 +259,13 @@ export function Reviews({
     if (group && !q.p.groups.includes(group)) continue;
     if (+new Date(d.review_cards[q.id]?.due) <= Date.now()) sets.到期.push(q);
     if (wrong.has(q.id)) sets.錯題.push(q);
-    if (latest.get(q.id)?.unsure) sets.不確定.push(q);
     if (d.bookmarks[q.id]) sets.收藏.push(q);
     if (d.notes[q.id]) sets.筆記.push(q);
     if (!q.o.length && latest.has(q.id)) sets.申論.push(q);
   }
   sets.錯題.sort((a, b) => wrong.get(b.id)! - wrong.get(a.id)!);
   const qs = sets[tab];
+  const { limit, more } = usePages(group + tab, 30, qs.length);
   return (
     <section>
       <h1>複習清單</h1>
@@ -292,9 +297,7 @@ export function Reviews({
               {q.t.slice(0, 50)}
             </Line>
           ))}
-          {limit < qs.length && (
-            <button onClick={() => L(limit + 30)}>更多題目</button>
-          )}
+          {more}
         </>
       ) : (
         <p>尚無題目</p>
@@ -325,6 +328,10 @@ export function Stats({
     Object.entries(Object.groupBy(graded, (a) => fn(map.get(a.q)!))).map(
       ([k, v]) => ({ k, v: v! }),
     );
+  const sessions = Object.values(d.practice_sessions).sort(
+    (a, b) => b.start - a.start,
+  );
+  const { limit, more } = usePages("紀錄", 20, sessions.length);
   const weak = chunks((q) => q.topic)
     .filter((t) => t.v.some((a) => !a.ok))
     .sort(
@@ -350,8 +357,7 @@ export function Stats({
             {Math.round(
               graded.reduce((s, a) => s + (a.sec || 0), 0) / graded.length,
             )}{" "}
-            秒 · 猜對占比{" "}
-            {pct(graded.map((a) => ({ ...a, ok: !!a.unsure && a.ok })))}
+            秒
           </p>
           {[7, 30].map((day) => {
             const recent = graded.filter(
@@ -410,33 +416,30 @@ export function Stats({
         </>
       )}
       <h2>作答紀錄</h2>
-      {Object.values(d.practice_sessions)
-        .sort((a, b) => b.start - a.start)
-        .map((r) => (
-          <details key={r.id}>
-            <summary>
-              {r.title} · {r.end ? "已完成" : "進行中"}
-              <small>
-                {date(r.start)} · {Object.keys(r.checked).length} /{" "}
-                {r.ids.length} 題
-              </small>
-            </summary>
-            {r.end && r.deadline && (
-              <ExamReport round={r} bank={map} data={d} />
-            )}
-            {r.ids
-              .filter((id) => map.has(id) && r.checked[id])
-              .map((id) => (
-                <Line
-                  key={id}
-                  go={() => inspect(map.get(id)!)}
-                  small={title(map.get(id)!)}
-                >
-                  {map.get(id)!.t.slice(0, 48)}
-                </Line>
-              ))}
-          </details>
-        ))}
+      {sessions.slice(0, limit).map((r) => (
+        <details key={r.id}>
+          <summary>
+            {r.title} · {r.end ? "已完成" : "進行中"}
+            <small>
+              {date(r.start)} · {Object.keys(r.checked).length} / {r.ids.length}{" "}
+              題
+            </small>
+          </summary>
+          {r.end && r.deadline && <ExamReport round={r} bank={map} data={d} />}
+          {r.ids
+            .filter((id) => map.has(id) && r.checked[id])
+            .map((id) => (
+              <Line
+                key={id}
+                go={() => inspect(map.get(id)!)}
+                small={title(map.get(id)!)}
+              >
+                {map.get(id)!.t.slice(0, 48)}
+              </Line>
+            ))}
+        </details>
+      ))}
+      {more}
     </>
   );
 }

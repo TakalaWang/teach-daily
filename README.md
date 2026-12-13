@@ -10,7 +10,7 @@
 
 ## 用手機準備教檢
 
-選擇報考類別和科目，直接開始每日十題。想練習考場節奏，從「模擬考」選一份歷屆試卷，按「開始模擬考」。
+點「直接開始」練十題，或先選報考類別和科目。想練習考場節奏，從「模擬考」選一份歷屆試卷，按「開始模擬考」。
 
 <p align="center">
   <img src="docs/images/start.png" width="24%" alt="首頁的報考類別與模擬考入口">
@@ -23,7 +23,7 @@
 | --- | --- |
 | 每天練習 | 優先複習所選範圍內的到期錯題，再補新題。點選答案立即訂正。 |
 | 計時模擬考 | 可改答、標記與跳題。交卷前檢查未答題，時間到自動交卷。 |
-| 查考古題 | 按年度、類科、科目、題型和關鍵字查找，核對原卷與答案卷。 |
+| 查考古題 | 依類科、年度、科目、題型與關鍵字篩選。下滑自動載入，整卷練習不限時、逐題訂正。 |
 | 複習錯題 | 從結果頁重練，或依錯誤原因、收藏與學習紀錄找出弱點。 |
 | 練習申論 | 保存作答、複製 AI 回饋指令，另行貼回評語。申論不計分，網站不會自動把答案傳給 AI。 |
 
@@ -58,7 +58,7 @@
 
 ## 開發
 
-採用 React、TypeScript、Tailwind CSS 和 [SmoothUI Animated Tabs](https://smoothui.dev/docs/primitives/tabs)。Hono 在 Cloudflare Workers 上處理 Google 登入與同步，D1 儲存個人紀錄，ts-fsrs 安排複習。
+採用 React、TypeScript、Tailwind CSS 和 [SmoothUI](https://smoothui.dev/) 的 Animated Tabs、Smooth Button、Reveal Text 和 Progress。Hono 在 Cloudflare Workers 上處理 Google 登入與同步，D1 儲存個人紀錄，ts-fsrs 安排複習。
 
 使用 Node.js 24，在專案根目錄執行下列命令。題庫與原卷已隨專案附上。
 

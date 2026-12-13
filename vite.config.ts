@@ -12,8 +12,8 @@ export default defineConfig({
       injectRegister: "inline",
       workbox: {
         clientsClaim: true,
-        // Wait until open sessions close to avoid interrupting an exam.
-        skipWaiting: false,
+        // Activate the new cache without forcing an open exam to reload.
+        skipWaiting: true,
         cleanupOutdatedCaches: true,
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         globPatterns: [

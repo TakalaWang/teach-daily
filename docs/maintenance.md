@@ -44,6 +44,7 @@ python3 tools/collect.py
 python3 tools/archives.py
 python3 tools/appeals.py
 RENDER=1 "$DATA/venv/bin/python" tools/catalog.py
+"$DATA/venv/bin/python" tools/figures.py
 npm test
 npm run build
 ```

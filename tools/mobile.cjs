@@ -24,8 +24,9 @@ const { chromium, webkit } = require("@playwright/test"),
             assert.fail("overflow " + width + name);
         };
         await p.goto(process.argv[2] || "http://localhost:8787");
-        await p.locator(".categories").waitFor();
+        await p.locator(".launch").waitFor();
         await snap("welcome");
+        await click("選擇類別與科目");
         await click("國小");
         await snap("subjects");
         await click("數學能力測驗");
@@ -34,6 +35,7 @@ const { chromium, webkit } = require("@playwright/test"),
         await p.locator(".result").waitFor();
         await click("下一題");
         await p.reload();
+        await p.locator(".launch").click();
         await p.locator(".stem").waitFor();
         assert(
           (await p.locator("article").innerText()).includes("數學能力測驗"),
@@ -48,6 +50,7 @@ const { chromium, webkit } = require("@playwright/test"),
         await p.locator(".choices button").nth(1).click();
         assert.equal(await p.locator(".result").count(), 0);
         await snap("quiz");
+        if (width < 761) assert(await p.locator("footer nav").isVisible());
         await click("標記");
         await click("下一題");
         await click("交卷");
@@ -75,6 +78,9 @@ const { chromium, webkit } = require("@playwright/test"),
           .getByText("題庫")
           .click();
         await snap("papers");
+        await p.locator(".paper-row").nth(23).scrollIntoViewIfNeeded();
+        await p.locator(".paper-row").nth(24).waitFor({ state: "attached" });
+        assert.equal(await p.locator(".paper-actions a").count(), 0);
         await p.getByLabel(/^題型 ·/).click();
         await click("非選擇題");
         await p.getByLabel("關鍵字").fill("林老師參加研習後");
@@ -92,6 +98,7 @@ const { chromium, webkit } = require("@playwright/test"),
           assert.deepEqual(installabilityErrors, []);
           await p.context().setOffline(true);
           await p.reload();
+          await p.locator(".launch").click();
           await p.locator(".stem").waitFor();
         }
         await p.close();
