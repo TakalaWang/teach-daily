@@ -1,0 +1,109 @@
+import { describe, it, expect } from "vitest";
+import { readFileSync, existsSync } from "node:fs";
+import {
+  indexBank,
+  mark,
+  daily,
+  review,
+  empty,
+  prompt,
+  type Paper,
+  type Attempt,
+} from "./study";
+import { apply } from "./sync";
+const papers: Paper[] = JSON.parse(readFileSync("./public/bank.json", "utf8"));
+const qs = indexBank(papers);
+describe("官方題庫", () => {
+  it("全部場次與唯一題號", () => {
+    expect(new Set(papers.map((p) => p.year)).size).toBeGreaterThanOrEqual(23);
+    expect(new Set(qs.map((q) => q.id)).size).toBe(qs.length);
+    expect(
+      qs.every(
+        (q) =>
+          q.t &&
+          (!q.o.length || (q.o.length === 4 && q.o.every(Boolean))) &&
+          /^(?:[ABCD]+|\*|)$/.test(q.a),
+      ),
+    ).toBe(true);
+    for (const p of papers) {
+      for (const [key, count] of [
+        [p.source, p.pages],
+        [p.key, p.keys],
+      ] as const) {
+        for (let i = 0; i < count; i++)
+          expect(existsSync("public/original/" + key + "/" + i + ".webp")).toBe(
+            true,
+          );
+      }
+    }
+  });
+  it("核對雙解、送分與無解", () => {
+    const fire = qs.find(
+      (q) =>
+        q.p.year === "115 年" &&
+        q.p.groups.includes("10") &&
+        q.p.sub.startsWith("學習者") &&
+        q.n === 5,
+    )!;
+    expect(fire.t).toContain("火災");
+    expect(["A", "B", "C", "D"].map((x) => mark(fire, x))).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+    expect(
+      mark(
+        qs.find((q) => q.a === "*")!,
+        "D",
+      ),
+    ).toBe(true);
+    expect(
+      qs
+        .filter((q) => q.o.length && !q.a)
+        .every((q) => q.p.year === "110 年" && q.n > 25),
+    ).toBe(true);
+  });
+});
+describe("個人化學習", () => {
+  it("訪客首題與類科範圍", () => {
+    const a = daily(qs, empty(), "");
+    expect(a[0].p.groups).toHaveLength(5);
+    expect(a[0].n).toBe(12);
+    expect(new Set(a).size).toBe(10);
+    expect(
+      daily(qs, empty(), "30").every((q) => q.p.groups.includes("30")),
+    ).toBe(true);
+  });
+  it("到期錯題排在新題前面、重送不重複", () => {
+    const x = qs[5],
+      a: Attempt = {
+        v: "B",
+        id: "r:q",
+        at: Date.now() - 86400000,
+        r: "r",
+        q: x.id,
+        ok: false,
+      };
+    const card = review(x, a)!;
+    let d = apply(empty(), [
+      ["attempts", a.id, a],
+      ["review_cards", x.id, card],
+    ]);
+    d = apply(d, [["attempts", a.id, a]]);
+    expect(Object.keys(d.attempts)).toHaveLength(1);
+    expect(daily(qs, d, "")[0]).toBe(x);
+    expect(
+      review(
+        x,
+        { ...a, at: Date.now(), ok: true },
+        JSON.parse(JSON.stringify(card)),
+      )?.reps,
+    ).toBe(2);
+  });
+  it("申論只記錄且可組合提示", () => {
+    const x = qs.find((q) => !q.o.length)!;
+    expect(mark(x, "作答")).toBeNull();
+    expect(prompt(x, "我的回覆", "模擬閱卷")).toContain("我的回覆");
+  });
+});
