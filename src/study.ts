@@ -32,7 +32,6 @@ type Item = {
 export type Q = Item & { id: string; p: Paper; topic: string };
 export type Picked = {
   v: string;
-  flag?: boolean;
   reason?: string;
   sec?: number;
 };

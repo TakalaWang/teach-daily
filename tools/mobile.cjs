@@ -13,7 +13,7 @@ const { chromium, webkit } = require("@playwright/test"),
         p.on("pageerror", (e) => {
           throw e;
         });
-        p.on("dialog", (dialog) => dialog.accept());
+        p.on("dialog", () => assert.fail("Unexpected native dialog"));
         const click = (t) => p.getByText(t, { exact: true }).first().click();
         const snap = async (name) => {
           if (
@@ -59,16 +59,23 @@ const { chromium, webkit } = require("@playwright/test"),
         assert.equal(await p.locator(".result").count(), 0);
         await snap("quiz");
         if (width < 761) assert(await p.locator("footer nav").isVisible());
-        await click("標記");
-        await click("下一題");
-        await click("交卷");
-        await p.locator(".sheet").waitFor();
-        await snap("review");
-        await p
-          .locator(".sheet .numbers")
-          .last()
-          .getByText("1", { exact: true })
-          .click();
+        const dialog = p.getByRole("alertdialog");
+        assert.equal(
+          await p.locator(".bottom").getByText("交卷", { exact: true }).count(),
+          0,
+        );
+        assert.equal(
+          await p
+            .locator('article [aria-label="收藏題目"], .exam-flag')
+            .count(),
+          0,
+        );
+        for (const selector of [".brand", ".login"]) {
+          await p.locator(selector).click();
+          await dialog.getByText("模擬考進行中").waitFor();
+          await dialog.getByText("繼續作答").click();
+          await dialog.waitFor({ state: "detached" });
+        }
         assert.equal(
           await p
             .locator(".choices button")
@@ -76,8 +83,18 @@ const { chromium, webkit } = require("@playwright/test"),
             .getAttribute("aria-pressed"),
           "true",
         );
+        await click("下一題");
+        await p.getByLabel("題號導覽").click();
+        await click("提前交卷");
+        await dialog.getByText("確認交卷？").waitFor();
+        await snap("review");
+        await dialog.getByText("繼續作答").click();
+        await dialog.waitFor({ state: "detached" });
+        await p.getByLabel("題號導覽").click();
+        await p.locator(".sheet .numbers button").last().click();
         await click("交卷");
-        await p.locator(".sheet button.primary").click();
+        await dialog.getByText(/已答 1 題，未答/).waitFor();
+        await dialog.getByText("確認交卷", { exact: true }).click();
         await p.getByText("模擬考結果").waitFor();
         assert.equal(await p.locator(".section-times tbody tr").count(), 3);
         await snap("results");

@@ -1,3 +1,4 @@
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { officialExample } from "./example";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { Dialog } from "radix-ui";
@@ -25,18 +26,39 @@ export function Sheet({
   close: () => void;
   children: ReactNode;
 }) {
+  const reduce = useReducedMotion();
   return (
     <Dialog.Root open onOpenChange={(v) => !v && close()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="shade" />
-        <Dialog.Content className="sheet" aria-describedby={undefined}>
-          <div className="row">
-            <Dialog.Title>{name}</Dialog.Title>
-            <Dialog.Close aria-label="關閉">
-              <X />
-            </Dialog.Close>
-          </div>
-          {children}
+        <Dialog.Overlay asChild>
+          <motion.div
+            className="shade"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduce ? 0 : 0.2 }}
+          />
+        </Dialog.Overlay>
+        <Dialog.Content asChild aria-describedby={undefined}>
+          <motion.div
+            className="sheet"
+            initial={reduce ? false : { opacity: 0, y: 75 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{
+              opacity: 0,
+              y: reduce ? 0 : 55,
+              transition: { duration: reduce ? 0 : 0.18 },
+            }}
+            transition={{ type: "spring", stiffness: 325, damping: 30 }}
+          >
+            <div className="row">
+              <Dialog.Title>{name}</Dialog.Title>
+              <Dialog.Close aria-label="關閉">
+                <X />
+              </Dialog.Close>
+            </div>
+            {children}
+          </motion.div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
@@ -85,24 +107,26 @@ export function Filter({
       >
         {label(value)}
       </button>
-      {open && (
-        <Sheet name={name} close={() => show(false)}>
-          <div className={name === "科目" ? "subjects" : "categories"}>
-            {options.map((v) => (
-              <button
-                key={v}
-                aria-pressed={v === value}
-                onClick={() => {
-                  set(v);
-                  show(false);
-                }}
-              >
-                {label(v)}
-              </button>
-            ))}
-          </div>
-        </Sheet>
-      )}
+      <AnimatePresence>
+        {open && (
+          <Sheet name={name} close={() => show(false)}>
+            <div className={name === "科目" ? "subjects" : "categories"}>
+              {options.map((v) => (
+                <button
+                  key={v}
+                  aria-pressed={v === value}
+                  onClick={() => {
+                    set(v);
+                    show(false);
+                  }}
+                >
+                  {label(v)}
+                </button>
+              ))}
+            </div>
+          </Sheet>
+        )}
+      </AnimatePresence>
     </>
   );
 }
@@ -114,29 +138,6 @@ export function Group({ v, set }: { v: string; set: (v: string) => void }) {
       set={set}
       options={["", "30", "40", "10", "21", "22"]}
     />
-  );
-}
-export function Original({ p }: { p: Paper }) {
-  return (
-    <>
-      <p>
-        {p.year} · {label(p)} · {p.sub}
-      </p>
-      <small>點選圖片可開新頁放大。離線時只能檢視已載入的頁面。</small>
-      {Array.from({ length: p.pages }, (_, i) => {
-        const href = "/original/" + p.source + "/" + i + ".webp";
-        return (
-          <a key={href} target="_blank" rel="noreferrer" href={href}>
-            <img
-              className="page"
-              loading="lazy"
-              alt={"原卷第 " + (i + 1) + " 頁"}
-              src={href}
-            />
-          </a>
-        );
-      })}
-    </>
   );
 }
 export function Login({
@@ -201,6 +202,7 @@ export function Login({
 export function Prompt({ q, v }: { q: Q; v: string }) {
   const [mode, set] = useState("模擬閱卷"),
     [copied, copy] = useState(false);
+  const [manual, setManual] = useState(false);
   const value = prompt(q, v, mode);
   return (
     <div className="stack">
@@ -209,6 +211,7 @@ export function Prompt({ q, v }: { q: Q; v: string }) {
         onChange={(e) => {
           set(e.target.value);
           copy(false);
+          setManual(false);
         }}
       >
         {["模擬閱卷", "改善答案", "觀念教學"].map((x) => (
@@ -221,15 +224,17 @@ export function Prompt({ q, v }: { q: Q; v: string }) {
         readOnly
         onFocus={(e) => e.target.select()}
       />
-      <small>請先刪除個資，圖表請另附原卷。網站不會傳送作答給 AI。</small>
+      {manual && <small role="alert">請點選上方文字並手動複製。</small>}
+      <small>請先刪除個資，圖表請另附題圖。網站不會傳送作答給 AI。</small>
       <button
         className="primary"
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(value);
             copy(true);
+            setManual(false);
           } catch {
-            alert("請點選上方文字並手動複製。");
+            setManual(true);
           }
         }}
       >
@@ -261,13 +266,6 @@ export function Example({ q }: { q: Q }) {
       <small>
         依{ref.source}整理。原文以國小類科為例，亦可採其他合理作法。
       </small>
-      <a
-        target="_blank"
-        rel="noopener"
-        href="https://tqa.rcpet.edu.tw/TEA_Exam/TEA06.aspx"
-      >
-        官方檔案下載 → 試題範例 PDF 第 13 頁
-      </a>
     </details>
   );
 }

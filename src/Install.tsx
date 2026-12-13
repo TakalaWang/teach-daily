@@ -1,3 +1,4 @@
+import { AnimatePresence } from "motion/react";
 import { useEffect, useState } from "react";
 import { Download } from "lucide-react";
 import { Sheet } from "./ui";
@@ -73,17 +74,19 @@ export function Install({
         安裝教檢日常
         <Download />
       </button>
-      {help && (
-        <Sheet name="安裝教檢日常" close={() => show(false)}>
-          <p>
-            {apple
-              ? "在 Safari 開啟本站，點「分享」→「加入主畫面」，開啟「作為網頁 App 打開」後點「加入」。"
-              : /Android/.test(navigator.userAgent)
-                ? "在 Chrome 開啟本站，點右上角選單 →「加到主畫面」→「安裝」。"
-                : "在 Chrome 或 Edge 開啟本站，從網址列或選單選擇安裝。Mac 的 Safari 可選「檔案」→「加入 Dock」。"}
-          </p>
-        </Sheet>
-      )}
+      <AnimatePresence>
+        {help && (
+          <Sheet name="安裝教檢日常" close={() => show(false)}>
+            <p>
+              {apple
+                ? "在 Safari 開啟本站，點「分享」→「加入主畫面」，開啟「作為網頁 App 打開」後點「加入」。"
+                : /Android/.test(navigator.userAgent)
+                  ? "在 Chrome 開啟本站，點右上角選單 →「加到主畫面」→「安裝」。"
+                  : "在 Chrome 或 Edge 開啟本站，從網址列或選單選擇安裝。Mac 的 Safari 可選「檔案」→「加入 Dock」。"}
+            </p>
+          </Sheet>
+        )}
+      </AnimatePresence>
     </>
   );
 }
