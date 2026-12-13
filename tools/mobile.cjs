@@ -33,6 +33,14 @@ const { chromium, webkit } = require("@playwright/test"),
         await p.locator(".stem").waitFor();
         await p.locator(".choices button").first().click();
         await p.locator(".result").waitFor();
+        await p.waitForFunction(() => {
+          const indicator = document.querySelector(
+            '[data-slot="progress-indicator"]',
+          );
+          const track = indicator.parentElement.getBoundingClientRect();
+          const filled = indicator.getBoundingClientRect().right - track.left;
+          return Math.abs(filled / track.width - 0.1) < 0.005;
+        });
         await click("下一題");
         await p.reload();
         await p.locator(".launch").click();

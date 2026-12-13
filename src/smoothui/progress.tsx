@@ -25,6 +25,7 @@ export default function Progress({
       >
         <Primitive.Indicator
           data-slot="progress-indicator"
+          style={{ width: "100%" }}
           render={
             <motion.div
               initial={false}
