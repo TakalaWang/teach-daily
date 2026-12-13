@@ -1,11 +1,7 @@
 import { officialExample } from "./example";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { Dialog } from "radix-ui";
-import { X, ChevronRight, Copy, Check, KeyRound, UserPlus } from "lucide-react";
-import {
-  startRegistration,
-  startAuthentication,
-} from "@simplewebauthn/browser";
+import { X, ChevronRight, Copy, Check } from "lucide-react";
 import { groups, prompt, type Paper, type Q } from "./study";
 import { api } from "./sync";
 export const letters = "ABCD";
@@ -127,9 +123,9 @@ export function Login({
 }) {
   const [error, set] = useState(""),
     google = useRef<HTMLDivElement>(null);
-  async function finish(data: object) {
+  async function finish(token: string) {
     try {
-      await api("auth/finish", data);
+      await api("auth/finish", { token });
       await done();
     } catch {
       set("驗證失敗或逾時，請再試一次。");
@@ -138,7 +134,7 @@ export function Login({
   useEffect(() => {
     api("auth/config")
       .then((config: any) => {
-        if (!config.client) return;
+        if (!config.client) return set("Google 登入暫時無法使用。");
         const s = document.createElement("script");
         s.src = "https://accounts.google.com/gsi/client";
         s.onerror = () =>
@@ -148,7 +144,7 @@ export function Login({
           const id = (window as any).google.accounts.id;
           id.initialize({
             client_id: config.client,
-            callback: (r: any) => finish({ token: r.credential }),
+            callback: (r: { credential: string }) => finish(r.credential),
           });
           id.renderButton(google.current, {
             theme: "outline",
@@ -160,37 +156,15 @@ export function Login({
       })
       .catch(() => set("請連線後再登入。"));
   }, []);
-  async function key(register: boolean) {
-    try {
-      set("");
-      const optionsJSON: any = await api("auth/start", { register });
-      const response = register
-        ? await startRegistration({ optionsJSON })
-        : await startAuthentication({ optionsJSON });
-      await finish({ response, register });
-    } catch {
-      set("未完成驗證。請使用支援通行密鑰的瀏覽器，首次使用請先建立帳號。");
-    }
-  }
   return (
     <div className="stack">
       <p>
         {save
           ? "登入後會將這回作答存入你的帳號。"
           : "登入後，新作答會儲存到你的帳號。"}
-        Google 與通行密鑰的紀錄分開保存，請使用原本的登入方式。
       </p>
       <div ref={google} />
-      <button className="primary" onClick={() => key(false)}>
-        <KeyRound />
-        使用通行密鑰登入
-      </button>
-      <button className="outline" onClick={() => key(true)}>
-        <UserPlus />
-        首次使用，建立通行密鑰
-      </button>
       <small>
-        通行密鑰由裝置管理。請啟用密鑰同步，避免更換裝置後失去存取權。
         <a href="/privacy" target="_blank" rel="noopener">
           隱私權政策 ↗
         </a>

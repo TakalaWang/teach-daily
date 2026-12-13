@@ -788,7 +788,16 @@ textarea {
 .scope {
   margin-right: auto;
 }
-.scope select {
+.scope {
+  min-width: 0;
+}
+.session .scope button[aria-label] {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 500;
   border: none;
   padding: 3px 6px;
   background: none;
@@ -837,7 +846,7 @@ textarea {
   }
 }
 @media (max-width: 370px) {
-  .scope select {
+  .session .scope button[aria-label] {
     font-size: 13px;
     max-width: 88px;
   }
@@ -847,4 +856,72 @@ textarea {
   .session button[aria-label] svg:last-child {
     margin-left: 0;
   }
+}
+.welcome {
+  max-width: 520px;
+  margin: auto;
+}
+.welcome h1 {
+  margin-bottom: 22px;
+}
+.setup {
+  display: grid;
+  gap: 20px;
+}
+.setup legend,
+.setup label {
+  font-weight: 650;
+  font-size: 16px;
+}
+.setup select {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  font-weight: 400;
+  min-height: 48px;
+}
+.categories {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.categories button {
+  min-height: 48px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  font-size: 15px;
+  gap: 3px;
+  justify-content: center;
+}
+.categories [aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--wash);
+  font-weight: 650;
+}
+.setup p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--soft);
+}
+.setup .primary {
+  width: 100%;
+}
+.welcome small {
+  display: block;
+  margin-top: 14px;
+  text-align: center;
+}
+@media (max-width: 400px) {
+  .categories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.setup label {
+  display: block;
+}
+.session > button {
+  flex-shrink: 0;
 }

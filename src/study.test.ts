@@ -108,10 +108,28 @@ describe("個人化學習", () => {
   });
 });
 it("官方示例只配對 112 年國小及中等同題，附上來源且不計分", () => {
-  const matched = qs.filter((q) =>
-    !q.o.length && prompt(q, "回覆", "改善答案").includes("試題研發組"),
+  const matched = qs.filter(
+    (q) => !q.o.length && prompt(q, "回覆", "改善答案").includes("試題研發組"),
   );
   expect(matched.map((q) => q.p.groups[0]).sort()).toEqual(["30", "40"]);
   expect(matched[0].t).toBe(matched[1].t);
   expect(mark(matched[0], "測試")).toBeNull();
+});
+it("所有類科的每日練習都遵守選定科目，包括各類科共用的試卷", () => {
+  for (const group of ["10", "21", "22", "30", "40"]) {
+    const subjects = new Set(
+      qs
+        .filter(
+          (q) => q.p.groups.includes(group) && q.o.length && q.a && q.a !== "*",
+        )
+        .map((q) => q.p.sub),
+    );
+    for (const subject of subjects) {
+      const batch = daily(qs, empty(), group, subject);
+      expect(batch).toHaveLength(10);
+      expect(
+        batch.every((q) => q.p.groups.includes(group) && q.p.sub === subject),
+      ).toBe(true);
+    }
+  }
 });

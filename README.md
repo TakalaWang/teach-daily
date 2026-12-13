@@ -2,11 +2,11 @@
 
 正式站 [teach.takalawang.dev](https://teach.takalawang.dev) · [題庫清冊](https://teach.takalawang.dev/coverage.csv)
 
-訪客開站可直接答題，點選「全部類科」能限定報考類科。在第一題選答案前設定最方便。每日一回最多 10 題，依到期錯題、其他到期題、未作答題目排序。題庫可自選年度、科目和題型，點開試卷後能逐題練習或計時模擬考。舊考題採當時規定，答題時請注意法規版本。
+首次開站可選報考類別與練習科目，按「開始練習」免登入作答。之後可從「我的」調整每日練習設定。題庫的篩選不影響每日練習。每日一回最多 10 題，依到期錯題、其他到期題、未作答題目排序。題庫可自選年度、科目和題型，點開試卷後能逐題練習或計時模擬考。舊考題採當時規定，答題時請注意法規版本。
 
 ## 帳號與隱私
 
-- 首次登入選「首次使用，建立通行密鑰」。跨裝置使用同一把已同步的通行密鑰。另建一把會成為新帳號。未提供密鑰遺失後的人工帳號復原。
+- 首次選擇報考類別與練習科目，可直接以訪客開始。瀏覽器會記住訪客的練習範圍。登入一律使用 Google，帳號偏好可跨裝置同步。
 - 訪客答案只在分頁記憶體，重新整理、離站或換新回合會清除。登入按鈕可保存仍留在頁面的當回進度。顏色與字級偏好、公開題庫及程式資源會留在瀏覽器。
 - 登入後，作答、筆記、草稿與複習資料同步到 D1。請等「儲存中」消失再換裝置。連線中斷時，原分頁已登入的更新暫存於 IndexedDB，連線恢復後重送。離線重開時不能驗證帳號，會進入訪客模式。圖檔需先連線開啟過。
 - 申論不計分。可複製批改指令，外部 AI 的回饋可貼回「作答詳情」。本站不呼叫 AI。選擇題統計不代表教師資格考試成績。考點標籤以文字關鍵字匹配。
@@ -24,11 +24,11 @@ npx wrangler d1 execute teach-daily --local --file schema.sql -y
 npm run dev
 ```
 
-開啟終端顯示的 localhost 位址。修改前端後重新執行 npm run build。保持本機 origin 用於 WebAuthn，開發命令已關閉依正式網域覆寫 origin 的行為。正式 Worker、網域及 D1 綁定在 wrangler.jsonc。確認 Wrangler 登入 TakalaWang 帳號後以 npm run deploy 發佈。現有 D1 已初始化，不需重建。新環境需使用自己的 account_id、database_id 與網域，先建空 D1 並執行 schema.sql。Cloudflare 控制台可檢視 Worker 請求與 D1 用量。未新增付費方案，實際用量依帳號共用額度計算。
+開啟終端顯示的 localhost 位址。修改前端後重新執行 npm run build。正式 Worker、網域及 D1 綁定在 wrangler.jsonc。確認 Wrangler 登入 TakalaWang 帳號後以 npm run deploy 發佈。現有 D1 已初始化，不需重建。新環境需使用自己的 account_id、database_id 與網域，先建空 D1 並執行 schema.sql。Cloudflare 控制台可檢視 Worker 請求與 D1 用量。未新增付費方案，實際用量依帳號共用額度計算。
 
 ### Google 登入
 
-已設定 Google Identity Services 網頁用戶端，唯一授權 JavaScript 來源為 https://teach.takalawang.dev 。Worker 變數 GOOGLE_CLIENT_ID 為公開 ID，無需儲存 Client Secret。Google 與通行密鑰帳號分開保存。[隱私權政策](https://teach.takalawang.dev/privacy)
+已設定 Google Identity Services 網頁用戶端，唯一授權 JavaScript 來源為 https://teach.takalawang.dev 。Worker 變數 GOOGLE_CLIENT_ID 為公開 ID，無需儲存 Client Secret。[隱私權政策](https://teach.takalawang.dev/privacy)
 
 ### 官方答題範例
 
@@ -57,7 +57,7 @@ npm run build
 
 ## 驗收紀錄
 
-2026 年 12 月 13 日正式站以 Chromium 虛擬通行密鑰驗證註冊、保存訪客本回、錯題排程、筆記、收藏、申論指令、登出重登、隔離未登入瀏覽器與帳號刪除。已確認測試資料清除。正式站題庫 SHA-256 與本機相符。公開 DNS 與 TLS 正常，測試時本機 macOS 仍保留建立網域前的負快取，正式瀏覽器測試指定公開 DNS 查得的 Cloudflare 位址。
+登入正式站後應以同一個 Google 帳號驗證跨裝置同步。
 
 本機通過 5 項 Vitest 測試，Chromium 模擬寬度 320、375、390、430、1360 px，WebKit 與 Chromium 測試訪客重整、篩選、模擬考交卷和關鍵字搜尋，Chromium 測試離線重開。axe-core 對四個主頁初始狀態未報錯。尚未進行實體 iPhone 或 Android 驗收、完整 WCAG 人工稽核、負載測試及逐題人工校對。
 

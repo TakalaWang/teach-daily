@@ -132,7 +132,13 @@ export function shuffle<T>(items: T[]) {
   }
   return arr;
 }
-export function daily(all: Q[], d: Data, group: string, now = Date.now()) {
+export function daily(
+  all: Q[],
+  d: Data,
+  group: string,
+  subject = "",
+  now = Date.now(),
+) {
   const latest = new Map(
     history(d)
       .reverse()
@@ -143,7 +149,8 @@ export function daily(all: Q[], d: Data, group: string, now = Date.now()) {
       q.a &&
       q.o.length &&
       q.a !== "*" &&
-      (!group || q.p.groups.includes(group)),
+      (!group || q.p.groups.includes(group)) &&
+      (!subject || q.p.sub === subject),
   );
   const due = pool.filter((q) => +new Date(d.review_cards[q.id]?.due) <= now);
   const rank = (q: Q) =>

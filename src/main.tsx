@@ -1,3 +1,4 @@
+import { Setup } from "./Setup";
 import { Example } from "./ui";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -60,11 +61,12 @@ let papers: Paper[], all: Q[], by: Map<string, Q>;
 function summary(a: Attempt) {
   return a.ok === null ? "已記錄" : a.ok ? "答對" : "答錯";
 }
-function loadRound(d: Data, group: string) {
+function loadRound(d: Data, group: string, subject?: string) {
   return (
     Object.values(d.practice_sessions)
       .filter((r) => !r.end && r.ids.every((id) => by.has(id)))
-      .sort((a, b) => b.start - a.start)[0] || round(daily(all, d, group))
+      .sort((a, b) => b.start - a.start)[0] ||
+    round(subject == null ? [] : daily(all, d, group, subject))
   );
 }
 function App({ initial }: { initial: Account }) {
@@ -72,8 +74,12 @@ function App({ initial }: { initial: Account }) {
     [name, N] = useState(initial.name),
     [d, D] = useState(initial.data),
     [sync, S] = useState("");
-  const [group, G] = useState(d.preferences.group || ""),
-    [r, R] = useState(() => loadRound(d, group));
+  const prefs = user ? d.preferences : localStorage;
+  const [category, setCategory] = useState<string>(prefs.group || ""),
+    [subject, setSubject] = useState<string>(prefs.subject || ""),
+    [group, choose] = useState(category),
+    [r, R] = useState(() => loadRound(d, category, prefs.subject));
+  const welcome = !r.ids.length;
   const [tab, T] = useState(0),
     [sheet, H] = useState(""),
     [paper, P] = useState<Paper>(),
@@ -87,10 +93,10 @@ function App({ initial }: { initial: Account }) {
   const started = useRef(Date.now()),
     ref = useRef(d);
   const q = by.get(r.ids[r.i])!,
-    pick = r.picks[q.id] || { v: "" },
-    checked = !!r.checked[q.id],
+    pick = r.picks[r.ids[r.i]] || { v: "" },
+    checked = !!r.checked[r.ids[r.i]],
     exam = !!r.deadline,
-    ok = mark(q, pick.v);
+    ok = q ? mark(q, pick.v) : null;
   const active = Object.values(r.picks).some((x) => !!x.v);
   const records = history(d),
     mine = records.filter((a) => a.r === r.id);
@@ -111,7 +117,8 @@ function App({ initial }: { initial: Account }) {
     if (instant && user) saveRound(x);
   }
   useEffect(() => {
-    if (!user || checked || q.o.length || !r.picks[q.id] || r.end) return;
+    if (!q || !user || checked || q.o.length || !r.picks[r.ids[r.i]] || r.end)
+      return;
     const t = setTimeout(
       () => saveRound(r, [["essay_drafts", q.id, pick.v || null]]),
       600,
@@ -164,7 +171,8 @@ function App({ initial }: { initial: Account }) {
       !confirm("開始新練習會取代訪客的本回進度。確定開始？")
     )
       return;
-    if (user && !r.end) write([["practice_sessions", r.id, active ? r : null]]);
+    if (user && !welcome && !r.end)
+      write([["practice_sessions", r.id, active ? r : null]]);
     const next = round(qs, s, mins);
     if (user) saveRound(next);
     else {
@@ -172,14 +180,26 @@ function App({ initial }: { initial: Account }) {
       D(empty());
       ref.current = empty();
     }
-    B(true);
+    B(s !== "每日練習");
     started.current = Date.now();
     tick(Date.now());
     go(0);
+    return true;
   }
-  function choose(v: string) {
-    G(v);
-    if (user) write([["preferences", "group", v]]);
+  function begin(g: string, sub: string) {
+    if (!start(daily(all, d, g, sub), "每日練習")) return;
+    choose(g);
+    setCategory(g);
+    setSubject(sub);
+    if (user)
+      write([
+        ["preferences", "group", g],
+        ["preferences", "subject", sub],
+      ]);
+    else {
+      localStorage.group = g;
+      localStorage.subject = sub;
+    }
   }
   function enter(preserve = false) {
     V(preserve);
@@ -248,8 +268,12 @@ function App({ initial }: { initial: Account }) {
     if (!a.user) throw Error("session");
     U(a.user);
     N(a.name);
-    const pref = a.data.preferences.group || group;
-    G(pref);
+    const configured = a.data.preferences.subject != null;
+    const pref = configured ? a.data.preferences.group : category;
+    const sub = configured ? a.data.preferences.subject : subject;
+    choose(pref);
+    setCategory(pref);
+    setSubject(sub);
     const changes: Change[] = [];
     if (save && active) {
       changes.push(["practice_sessions", r.id, r]);
@@ -260,8 +284,19 @@ function App({ initial }: { initial: Account }) {
         const card = review(by.get(row.q)!, row, a.data.review_cards[row.q]);
         if (card) changes.push(["review_cards", row.q, card]);
       }
-    } else R(loadRound(a.data, pref));
-    if (pref) changes.push(["preferences", "group", pref]);
+    } else {
+      const next = loadRound(
+        a.data,
+        pref,
+        configured ? sub : localStorage.subject,
+      );
+      R(next);
+    }
+    if (!configured && localStorage.subject != null)
+      changes.push(
+        ["preferences", "group", pref],
+        ["preferences", "subject", sub],
+      );
     ref.current = apply(a.data, changes);
     D(ref.current);
     if (changes.length) await queue(a.user, changes, S);
@@ -290,13 +325,11 @@ function App({ initial }: { initial: Account }) {
     write([["bookmarks", q.id, !d.bookmarks[q.id] || null]]);
   }
   const groupsUI = <Group v={group} set={choose} />;
-  function target(v: string) {
-    choose(v);
-    if (!active && r.title === "每日練習") {
-      const items = daily(all, d, v);
-      if (items.length) R(round(items));
-    }
-  }
+  const setup = (
+    <Setup all={all} group={category} subject={subject} begin={begin} />
+  );
+  const range =
+    (groups[category] || "全部類別") + " · " + (subject || "全部科目");
   const login = (
     <button className="outline" onClick={() => enter(active)}>
       <LogIn />
@@ -372,16 +405,30 @@ function App({ initial }: { initial: Account }) {
         </button>
       )}
       <main>
-        {tab === 0 && !r.end && (
+        {tab === 0 && welcome && (
+          <section className="welcome">
+            <h1>今天想練哪一科？</h1>
+            {setup}
+            {!user && (
+              <small>免登入即可練習 · 使用 Google 登入可保存紀錄</small>
+            )}
+          </section>
+        )}
+        {tab === 0 && !welcome && !r.end && (
           <>
             <div className="row session">
               <button onClick={() => (focused ? switchTab(1) : H("練習設定"))}>
                 {focused ? <ChevronLeft /> : <Sun />}
                 {r.title}
               </button>
-              {!focused && !active && r.title === "每日練習" && (
+              {!focused && r.title === "每日練習" && (
                 <span className="scope">
-                  <Group v={group} set={target} />
+                  <button
+                    onClick={() => H("練習設定")}
+                    aria-label="變更練習範圍"
+                  >
+                    {range}
+                  </button>
                 </span>
               )}
               <button aria-label="題號導覽" onClick={() => H("題號導覽")}>
@@ -673,7 +720,7 @@ function App({ initial }: { initial: Account }) {
             )}
           </>
         )}
-        {tab === 0 && r.end && (
+        {tab === 0 && !welcome && r.end && (
           <section>
             <h1>本回完成</h1>
             <p>
@@ -685,7 +732,9 @@ function App({ initial }: { initial: Account }) {
             {!user && login}
             <button
               className="primary"
-              onClick={() => start(daily(all, d, group), "每日練習")}
+              onClick={() =>
+                start(daily(all, d, category, subject), "每日練習")
+              }
             >
               再練一回
               <ArrowRight />
@@ -725,11 +774,9 @@ function App({ initial }: { initial: Account }) {
                 {login}
               </>
             )}
-            <div className="row">
-              <span>報考類科</span>
-              {groupsUI}
-            </div>
-            <Line go={() => H("練習設定")}>每日練習設定</Line>
+            <Line small={range} go={() => H("練習設定")}>
+              每日練習設定
+            </Line>
             {user &&
               Object.values(d.practice_sessions)
                 .filter((x) => !x.end)
@@ -831,14 +878,7 @@ function App({ initial }: { initial: Account }) {
           )}
           {sheet === "練習設定" && (
             <div className="stack">
-              {groupsUI}
-              <p>每回 10 題，優先複習到期錯題，再補充未做過的題目。</p>
-              <button
-                className="primary"
-                onClick={() => start(daily(all, d, group), "每日練習")}
-              >
-                開始新一回
-              </button>
+              {setup}
               <Line go={() => switchTab(1)}>改選歷屆試卷</Line>
             </div>
           )}
