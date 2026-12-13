@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 230" role="img" aria-labelledby="title">
+<title id="title">教檢日常 · 臺灣教師資格考試練習</title>
+<rect width="1120" height="230" rx="24" fill="#dcf6e3"/>
+<path d="M742 230Q860 48 1120 18V230Z" fill="#b7edc6"/>
+<path d="M878 230Q980 116 1120 106V230Z" fill="#98dfac"/>
+<g transform="translate(64 60) scale(1.72)">
+<rect width="64" height="64" rx="17" fill="#106457"/><path d="M11 19q10 0 18 6v25q-8-6-18-6zm42 0q-10 0-18 6v25q8-6 18-6z" fill="#f7fff4"/><path d="M31 21Q30 8 45 8q-1 12-14 13" fill="#cbe885"/>
+</g>
+<g font-family="PingFang TC, Microsoft JhengHei, sans-serif" fill="#133d2b">
+<text x="210" y="117" font-weight="700" font-size="66" letter-spacing="6">教檢日常</text>
+<text x="214" y="163" font-size="25" letter-spacing="3">臺灣教師資格考試練習</text>
+</g>
+<g transform="translate(848 32) rotate(9 90 110)">
+<rect x="14" y="12" width="163" height="211" rx="16" fill="#479869"/>
+<rect width="163" height="211" rx="16" fill="#fff"/>
+<path stroke="#c6e3ce" stroke-width="7" stroke-linecap="round" d="M60 45H135M60 94H121M60 143H130"/>
+<g fill="none" stroke-width="4" stroke="#187049" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="45" r="12"/><circle cx="30" cy="94" r="12"/><circle cx="30" cy="143" r="12"/><path d="m23 44 7 6 15-19M23 93l7 6 15-19"/></g>
+</g></svg>

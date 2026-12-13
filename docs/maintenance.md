@@ -1,0 +1,67 @@
+# 維護手冊
+
+[專案首頁](../README.md) · [正式站](https://teach.takalawang.dev)
+
+## 帳號與隱私
+
+- 首次選擇報考類別與練習科目，可直接以訪客開始。瀏覽器會記住訪客的練習範圍。登入一律使用 Google，帳號偏好可跨裝置同步。
+- 訪客答案只在分頁記憶體，重新整理、離站或換新回合會清除。登入按鈕可保存仍留在頁面的當回進度。顏色與字級偏好、公開題庫及程式資源會留在瀏覽器。
+- 登入後，作答、筆記、草稿與複習資料同步到 D1。請等「儲存中」消失再換裝置。連線中斷時，原分頁已登入的更新暫存於 IndexedDB，連線恢復後重送。離線重開時不能驗證帳號，會進入訪客模式。圖檔需先連線開啟過。
+- 申論不計分。可複製批改指令，外部 AI 的回饋可貼回「作答詳情」。本站不呼叫 AI。選擇題統計不代表教師資格考試成績。考點標籤以文字關鍵字匹配。
+- 「我的」可匯出 JSON 或刪除帳號。多裝置請避免同時編輯同一回合或筆記，以最後成功同步的內容為準。
+
+## 開發與發佈
+
+使用 Node 24 與 npm，於儲存庫根目錄執行以下命令。題庫與原卷已建置好，本機啟動無須下載官方資料。
+
+```sh
+npm ci
+npm test
+npm run build
+npx wrangler d1 execute teach-daily --local --file schema.sql -y
+npm run dev
+```
+
+開啟終端顯示的 localhost 位址。修改前端後重新執行 npm run build。正式 Worker、網域及 D1 綁定在 wrangler.jsonc。推送至 main 後由 GitHub Actions 發布。現有 D1 已初始化，不需重建。新環境需使用自己的 account_id、database_id 與網域，先建空 D1 並執行 schema.sql。Cloudflare 控制台可檢視 Worker 請求與 D1 用量。未新增付費方案，實際用量依帳號共用額度計算。
+
+### Google 登入
+
+已設定 Google Identity Services 網頁用戶端，唯一授權 JavaScript 來源為 https://teach.takalawang.dev 。Worker 變數 GOOGLE_CLIENT_ID 為公開 ID，無需儲存 Client Secret。[隱私權政策](https://teach.takalawang.dev/privacy)
+
+### 官方答題範例
+
+112 年國小「課程教學與評量」非選第 3 題收錄[教師資格考試專案辦公室《素養導向試題問答集及試題範例》](https://tqa.rcpet.edu.tw/TEA_Exam/TEA06.aspx)第 11–13 頁的答題摘要。中等學校同題引用國小範例。未找到涵蓋所有年度的官方申論解答集。
+
+## 題庫更新
+
+資料來自[教育部歷屆試題](https://tqa.rcpet.edu.tw/TEA_Exam/TEA03.aspx)與[各科疑義釋復](https://tqa.rcpet.edu.tw/TEA_Exam/TEA04.aspx)。使用 Python 3.13、uv 與 Poppler 的 pdftotext。從新的暫存資料夾重新盤點可避免沿用舊資料。失敗時沿用同一 DATA 重新執行，核對缺漏後才發布。
+
+```sh
+export DATA="$(mktemp -d)"
+uv venv "$DATA/venv" --python 3.13
+uv pip install --python "$DATA/venv/bin/python" -r tools/requirements.txt
+python3 tools/collect.py
+python3 tools/archives.py
+python3 tools/appeals.py
+RENDER=1 "$DATA/venv/bin/python" tools/catalog.py
+npm test
+npm run build
+```
+
+1. 按年度和報考類科查詢，下載官方 PDF，以文件雜湊比對共用試卷。archives.py 另列整包內額外檔案，需核對封面及答案年份。95 年幼兒發展、100 年幼兒園教育原理、102 年幼兒園教育原理採整包補正。請保留此次補正的來源檔案。
+2. 比對每年試題疑義決議，人工更新 tools/rulings.json。每行依序為場次、類科、科目關鍵字、選擇題號和修正答案。空類科代表適用各卷，AB 代表任一可接受，星號表示送分。切勿把申請人的主張當成委員會決議。
+3. catalog.py 分欄抽取 PDF，核對答案題號，以 WebP 呈現原卷。匯入後檢查 public/coverage.csv 的轉錄及配對異常、隨機抽驗並核對新增年度。正式題號識別碼由場次、試卷內容雜湊和卷內順序組成，更新既有卷前需核對作答紀錄關聯。
+4. 部署後在正式站用測試帳號驗證一回作答、重登、錯題、申論與刪除。不要將測試帳號留在正式站。
+
+## 驗收紀錄
+
+登入正式站後應以同一個 Google 帳號驗證跨裝置同步。
+
+使用 npm test 驗證題庫與抽題。啟動本機服務後，執行 node tools/account.cjs 驗證訪客與無效登入請求。安裝 Playwright Chromium 及 WebKit 後執行 node tools/mobile.cjs 測試類別選科、立即回饋、模擬考改答與交卷、題庫篩選和申論。可在指令後指定本機網址，預設為 http://localhost:8787 。尚未進行實體手機驗收或逐題人工校對。
+
+## GitHub Actions
+
+- 只有 main 的部署工作會在執行 Wrangler 時讀取儲存庫密鑰 `CLOUDFLARE_API_TOKEN`。部署權限需限於目標 Cloudflare 帳戶。輪換時先替換 GitHub Secret，手動執行 main 流程且確認正式站正常後，再撤銷舊憑證。
+- 提交前使用 `npm ci` 與 Node.js 24。測試使用本機 D1。正式部署不會套用 schema.sql，不會清空現有使用者紀錄。
+- 若部署後驗證失敗，先在 Actions 查看失敗步驟與版本。確認服務異常時，可由 Cloudflare 的 Worker 部署紀錄回復上一個已知正常的版本，再提交修正。回復 Worker 不會回復資料庫。
+- CI 的瀏覽器測試使用訪客流程，登入檢查涵蓋無效請求及設定。真實 Google 同意畫面與跨裝置登入另行驗收。

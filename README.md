@@ -1,20 +1,58 @@
-# 教檢日常
+[![教檢日常 · 臺灣教師資格考試練習](docs/images/header.svg)](https://teach.takalawang.dev)
 
-正式站 [teach.takalawang.dev](https://teach.takalawang.dev) · [題庫清冊](https://teach.takalawang.dev/coverage.csv)
+<div align="center">
 
-首次開站點選報考類別，再點科目即開始作答，免登入。之後可從「我的」調整每日練習設定。題庫的篩選不影響每日練習。每日一回最多 10 題，依到期錯題、其他到期題、未作答題目排序。題庫可自選年度、科目和題型，可直接整卷練習、練習篩選結果或計時模擬考。舊考題採當時規定，答題時請注意法規版本。
+[![CI & CD](https://github.com/TakalaWang/teach-daily/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TakalaWang/teach-daily/actions/workflows/ci.yml)
 
-## 帳號與隱私
+**[開始練習](https://teach.takalawang.dev)**　·　[逐卷清冊](https://teach.takalawang.dev/coverage.csv)　·　[回報題目問題](https://github.com/TakalaWang/teach-daily/issues/new/choose)　·　[維護手冊](docs/maintenance.md)
 
-- 首次選擇報考類別與練習科目，可直接以訪客開始。瀏覽器會記住訪客的練習範圍。登入一律使用 Google，帳號偏好可跨裝置同步。
-- 訪客答案只在分頁記憶體，重新整理、離站或換新回合會清除。登入按鈕可保存仍留在頁面的當回進度。顏色與字級偏好、公開題庫及程式資源會留在瀏覽器。
-- 登入後，作答、筆記、草稿與複習資料同步到 D1。請等「儲存中」消失再換裝置。連線中斷時，原分頁已登入的更新暫存於 IndexedDB，連線恢復後重送。離線重開時不能驗證帳號，會進入訪客模式。圖檔需先連線開啟過。
-- 申論不計分。可複製批改指令，外部 AI 的回饋可貼回「作答詳情」。本站不呼叫 AI。選擇題統計不代表教師資格考試成績。考點標籤以文字關鍵字匹配。
-- 「我的」可匯出 JSON 或刪除帳號。多裝置請避免同時編輯同一回合或筆記，以最後成功同步的內容為準。
+</div>
 
-## 開發與發佈
+## 用手機準備教檢
 
-使用 Node 24 與 npm，於本目錄執行以下命令。題庫與原卷已建置好，本機啟動無須下載官方資料。
+選擇報考類別和科目，直接開始每日十題。想練習考場節奏，從「模擬考」選一份歷屆試卷，按「開始計時」。
+
+<p align="center">
+  <img src="docs/images/start.png" width="24%" alt="首頁的報考類別與模擬考入口">
+  <img src="docs/images/practice.png" width="24%" alt="國小教育理念與實務選擇題">
+  <img src="docs/images/exam.png" width="24%" alt="模擬考試卷、題數與時間">
+  <img src="docs/images/essay.png" width="24%" alt="分段顯示的申論小題與作答欄">
+</p>
+
+| 使用情境 | 操作方式 |
+| --- | --- |
+| 每天練習 | 優先複習所選範圍內的到期錯題，再補新題。點選答案立即訂正。 |
+| 計時模擬考 | 可改答、標記與跳題。交卷前檢查未答題，時間到自動交卷。 |
+| 查考古題 | 按年度、類科、科目、題型和關鍵字查找，核對原卷與答案卷。 |
+| 複習錯題 | 從結果頁重練，或依錯誤原因、收藏與學習紀錄找出弱點。 |
+| 練習申論 | 保存作答、複製 AI 回饋指令，另行貼回評語。申論不計分，網站不會自動把答案傳給 AI。 |
+
+**訪客免登入。** 裝置會記住練習範圍，重新整理會清除訪客作答。用 Google 登入可儲存本回與跨裝置同步，並能在「我的」匯出或刪除資料。詳見[隱私權政策](https://teach.takalawang.dev/privacy)。
+
+## 題庫範圍
+
+涵蓋民國 94–115 年的國小、中等學校、幼兒園、特教身障與特教資優。107 年僅有範例，108 年分兩場。
+
+| 試卷 | 選擇題欄位 | 非選擇、綜合及作文欄位 | 合計 |
+| ---: | ---: | ---: | ---: |
+| 336 份歷屆卷及 12 份範例 | 10,806 | 1,545 | 12,351 |
+
+資料來自[教育部歷屆試題](https://tqa.rcpet.edu.tw/TEA_Exam/TEA03.aspx)及[試題疑義釋復](https://tqa.rcpet.edu.tw/TEA_Exam/TEA04.aspx)。20 個選擇題欄位缺少可靠答案。圖表、特殊符號及題組可能有轉錄偏差，請對照原卷。歷屆法規適用時間不同，請留意題目年度。
+
+[官方答題範例](https://tqa.rcpet.edu.tw/TEA_Exam/TEA06.aspx)已整理至 112 年國小「課程教學與評量」非選第 3 題及中等學校同題。本站為獨立練習工具，成績僅供複習參考。
+
+<details>
+<summary>桌機版題庫</summary>
+
+![桌機版題庫篩選與整卷操作](docs/images/desktop.png)
+
+</details>
+
+## 開發
+
+採用 React、TypeScript、Tailwind CSS 和 [SmoothUI Animated Tabs](https://smoothui.dev/docs/primitives/tabs)。Hono 在 Cloudflare Workers 上處理 Google 登入與同步，D1 儲存個人紀錄，ts-fsrs 安排複習。
+
+使用 Node.js 24，在專案根目錄執行下列命令。題庫與原卷已隨專案附上。
 
 ```sh
 npm ci
@@ -24,39 +62,10 @@ npx wrangler d1 execute teach-daily --local --file schema.sql -y
 npm run dev
 ```
 
-開啟終端顯示的 localhost 位址。修改前端後重新執行 npm run build。正式 Worker、網域及 D1 綁定在 wrangler.jsonc。確認 Wrangler 登入 TakalaWang 帳號後以 npm run deploy 發佈。現有 D1 已初始化，不需重建。新環境需使用自己的 account_id、database_id 與網域，先建空 D1 並執行 schema.sql。Cloudflare 控制台可檢視 Worker 請求與 D1 用量。未新增付費方案，實際用量依帳號共用額度計算。
+## 測試與發布
 
-### Google 登入
+[GitHub Actions](.github/workflows/ci.yml) 會對送往 main 的 PR 執行題庫驗證、型別檢查、建置、本機 D1 驗證和 Chromium、WebKit 操作測試。PR 不使用部署金鑰。
 
-已設定 Google Identity Services 網頁用戶端，唯一授權 JavaScript 來源為 https://teach.takalawang.dev 。Worker 變數 GOOGLE_CLIENT_ID 為公開 ID，無需儲存 Client Secret。[隱私權政策](https://teach.takalawang.dev/privacy)
+main 的程式變更通過檢查後，流程會部署到 Cloudflare 並核對正式站的前端版本、題庫、訪客狀態及 Google 登入設定。純文件更新略過正式部署。手動重跑請在 [Actions](https://github.com/TakalaWang/teach-daily/actions/workflows/ci.yml) 選擇 main。
 
-### 官方答題範例
-
-112 年國小「課程教學與評量」非選第 3 題收錄[教師資格考試專案辦公室《素養導向試題問答集及試題範例》](https://tqa.rcpet.edu.tw/TEA_Exam/TEA06.aspx)第 11–13 頁的答題摘要。中等學校同題引用國小範例。未找到涵蓋所有年度的官方申論解答集。
-
-## 題庫更新
-
-資料來自[教育部歷屆試題](https://tqa.rcpet.edu.tw/TEA_Exam/TEA03.aspx)與[各科疑義釋復](https://tqa.rcpet.edu.tw/TEA_Exam/TEA04.aspx)。使用 Python 3.13、uv 與 Poppler 的 pdftotext。從新的暫存資料夾重新盤點可避免沿用舊資料。失敗時沿用同一 DATA 重新執行，核對缺漏後才發布。
-
-```sh
-export DATA="$(mktemp -d)"
-uv venv "$DATA/venv" --python 3.13
-uv pip install --python "$DATA/venv/bin/python" -r tools/requirements.txt
-python3 tools/collect.py
-python3 tools/archives.py
-python3 tools/appeals.py
-RENDER=1 "$DATA/venv/bin/python" tools/catalog.py
-npm test
-npm run build
-```
-
-1. 按年度和報考類科查詢，下載官方 PDF，以文件雜湊比對共用試卷。archives.py 另列整包內額外檔案，需核對封面及答案年份。95 年幼兒發展、100 年幼兒園教育原理、102 年幼兒園教育原理採整包補正。請保留此次補正的來源檔案。
-2. 比對每年試題疑義決議，人工更新 tools/rulings.json。每行依序為場次、類科、科目關鍵字、選擇題號和修正答案。空類科代表適用各卷，AB 代表任一可接受，星號表示送分。切勿把申請人的主張當成委員會決議。
-3. catalog.py 分欄抽取 PDF，核對答案題號，以 WebP 呈現原卷。匯入後檢查 public/coverage.csv 的轉錄及配對異常、隨機抽驗並核對新增年度。正式題號識別碼由場次、試卷內容雜湊和卷內順序組成，更新既有卷前需核對作答紀錄關聯。
-4. 部署後在正式站用測試帳號驗證一回作答、重登、錯題、申論與刪除。不要將測試帳號留在正式站。
-
-## 驗收紀錄
-
-登入正式站後應以同一個 Google 帳號驗證跨裝置同步。
-
-使用 npm test 驗證題庫與抽題。啟動本機服務後，執行 node tools/account.cjs 驗證訪客與無效登入請求。安裝 Playwright Chromium 及 WebKit 後執行 node tools/mobile.cjs 測試類別選科、立即回饋、模擬考改答與交卷、題庫篩選和申論。可在指令後指定本機網址，預設為 http://localhost:8787 。尚未進行實體手機驗收或逐題人工校對。
+[部署與題庫更新](docs/maintenance.md) · [產品範圍](PRODUCT.md) · [介面設計](DESIGN.md) · [SmoothUI 授權](src/smoothui/LICENSE)
