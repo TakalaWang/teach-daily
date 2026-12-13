@@ -1,3 +1,5 @@
+import { TabsRoot, TabsList, TabsTab, TabsIndicator } from "./smoothui";
+import { QuestionText } from "./question";
 import { Setup } from "./Setup";
 import { Example } from "./ui";
 import { useState, useEffect, useRef } from "react";
@@ -48,7 +50,6 @@ import {
   Sheet,
   letters,
   title,
-  label,
   date,
 } from "./ui";
 import { Exams, Library, Reviews, Stats } from "./library";
@@ -350,21 +351,25 @@ function App({ initial }: { initial: Account }) {
   };
   const attempts = (x: Q) => records.filter((a) => a.q === x.id);
   const toolbar = (
-    <nav>
-      {[0, 4, 1, 2, 3].map((i) => {
-        const s = tabs[i];
-        const Icon = icons[i];
-        return (
-          <button
-            key={i}
-            aria-current={i === tab ? "page" : undefined}
-            onClick={() => switchTab(i)}
-          >
-            <Icon />
-            {s}
-          </button>
-        );
-      })}
+    <nav aria-label="主要功能">
+      <TabsRoot value={tab} onValueChange={(v) => switchTab(Number(v))}>
+        <TabsList variant="segment" aria-label="主要功能">
+          {[0, 4, 1, 2, 3].map((i) => {
+            const Icon = icons[i];
+            return (
+              <TabsTab
+                key={i}
+                value={i}
+                aria-current={i === tab ? "page" : undefined}
+              >
+                <Icon />
+                {tabs[i]}
+              </TabsTab>
+            );
+          })}
+          <TabsIndicator />
+        </TabsList>
+      </TabsRoot>
     </nav>
   );
   const note = (
@@ -413,7 +418,7 @@ function App({ initial }: { initial: Account }) {
           {sync}
         </button>
       )}
-      <main>
+      <main key={tab}>
         {tab === 0 && welcome && (
           <section className="welcome">
             {setup}
@@ -488,8 +493,7 @@ function App({ initial }: { initial: Account }) {
             <article key={q.id}>
               <div className="row meta">
                 <span>
-                  {q.p.year} · {label(q.p)} · {q.p.sub} ·{" "}
-                  {q.o.length ? "" : "非選"}第 {q.n} 題
+                  {q.p.year} · {q.p.sub} · {q.o.length ? "" : "非選"}第 {q.n} 題
                 </span>
                 <button
                   aria-label="收藏題目"
@@ -501,8 +505,14 @@ function App({ initial }: { initial: Account }) {
                   />
                 </button>
               </div>
-              {q.c && <p className="reading">{q.c}</p>}
-              <h1 className="stem">{q.t}</h1>
+              {q.c && (
+                <p className="reading">
+                  <QuestionText text={q.c} />
+                </p>
+              )}
+              <h1 className="stem">
+                <QuestionText text={q.t} />
+              </h1>
               {!q.simple &&
                 (q.o.length > 0 ||
                   q.p.sub.includes("數學") ||
@@ -546,7 +556,7 @@ function App({ initial }: { initial: Account }) {
                         }}
                       >
                         <b>{l}</b>
-                        <span>{!o || o === l ? "選項 " + l : o}</span>
+                        <QuestionText text={!o || o === l ? "選項 " + l : o} />
                         {selected && checked && ok === false ? (
                           <X />
                         ) : (
@@ -1021,11 +1031,17 @@ function App({ initial }: { initial: Account }) {
           {sheet === "作答詳情" && detail && (
             <div className="stack">
               <small>{title(detail)}</small>
-              {detail.c && <p>{detail.c}</p>}
-              <p>{detail.t}</p>
+              {detail.c && (
+                <p>
+                  <QuestionText text={detail.c} />
+                </p>
+              )}
+              <p>
+                <QuestionText text={detail.t} />
+              </p>
               {detail.o.map((o, i) => (
                 <p key={i}>
-                  {letters[i]}　{o}
+                  {letters[i]}　<QuestionText text={o} />
                 </p>
               ))}
               {attempts(detail).length === 0 && <p>這題尚未作答。</p>}
