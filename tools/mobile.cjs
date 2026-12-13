@@ -63,8 +63,24 @@ const { chromium, webkit } = require("@playwright/test"),
           .locator(width > 760 ? "header nav" : "footer nav")
           .getByText("模擬考")
           .click();
+        await p.locator(".exam-list").waitFor();
         await snap("exams");
+        await p.locator(".exam-list .paper-actions button").first().click();
+        const mins = p.locator("#exam-minutes");
+        assert.equal(await mins.inputValue(), "100");
+        assert.equal(await p.locator(".clock").count(), 0);
+        await mins.fill("0");
+        assert(await p.locator(".exam-prep .primary").isDisabled());
+        await mins.fill("45");
+        await p.getByLabel("增加 5 分鐘").click();
+        assert.equal(await mins.inputValue(), "50");
+        await snap("preparation");
         await click("開始模擬考");
+        await p.locator(".clock").waitFor();
+        assert.match(
+          await p.locator(".clock").innerText(),
+          /^(50:00|49:\d{2})/,
+        );
         await p.locator(".choices button").first().click();
         await p.locator(".choices button").nth(1).click();
         assert.equal(await p.locator(".result").count(), 0);
@@ -96,12 +112,11 @@ const { chromium, webkit } = require("@playwright/test"),
         );
         await click("下一題");
         await p.getByLabel("題號導覽").click();
-        await click("提前交卷");
-        await dialog.getByText("確認交卷？").waitFor();
+        await p
+          .locator(".sheet")
+          .getByRole("button", { name: "確認交卷" })
+          .waitFor();
         await snap("review");
-        await dialog.getByText("繼續作答").click();
-        await dialog.waitFor({ state: "detached" });
-        await p.getByLabel("題號導覽").click();
         await p.locator(".sheet .numbers button").last().click();
         await click("交卷");
         await dialog.getByText(/已答 1 題，未答/).waitFor();
@@ -113,10 +128,24 @@ const { chromium, webkit } = require("@playwright/test"),
           .locator(width > 760 ? "header nav" : "footer nav")
           .getByText("題庫")
           .click();
+        await p.locator(".library").waitFor();
         await snap("papers");
+        const sizes = await p
+          .locator(".library .filters .filter")
+          .evaluateAll((buttons) =>
+            buttons.map((b) => [b.offsetWidth, b.offsetHeight]),
+          );
+        assert.equal(sizes.length, 6);
+        assert(
+          sizes.every(
+            ([w, h]) => Math.abs(w - sizes[0][0]) <= 1 && h === sizes[0][1],
+          ),
+        );
         await p.locator(".paper-row").nth(23).scrollIntoViewIfNeeded();
         await p.locator(".paper-row").nth(24).waitFor({ state: "attached" });
         assert.equal(await p.locator(".paper-actions a").count(), 0);
+        await p.locator(".library .paper-actions button").first().click();
+        await p.locator(".prep-back").click();
         await p.getByLabel(/^題型 ·/).click();
         await click("非選擇題");
         await p.getByLabel("關鍵字").fill("林老師參加研習後");

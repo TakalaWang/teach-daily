@@ -1,3 +1,5 @@
+import { ExamPrep } from "./ExamPrep";
+import { Activity } from "react";
 import { Notice, useNotice } from "./Notice";
 import { QuestionFigure } from "./QuestionFigure";
 import { Welcome } from "./Welcome";
@@ -82,6 +84,17 @@ function App({ initial }: { initial: Account }) {
     [subject, setSubject] = useState<string>(prefs.subject || ""),
     [group, choose] = useState(category),
     [r, R] = useState(() => loadRound(d, category, prefs.subject));
+  const [preview, setPreview] = useState<Paper>();
+  const listScroll = useRef(0);
+  function prepare(p: Paper) {
+    listScroll.current = window.scrollY;
+    setPreview(p);
+    scrollTo(0, 0);
+  }
+  function backToList() {
+    setPreview(undefined);
+    requestAnimationFrame(() => scrollTo(0, listScroll.current));
+  }
   const { notice, ask } = useNotice();
   const reduce = useReducedMotion();
   const [direction, setDirection] = useState(1);
@@ -168,6 +181,7 @@ function App({ initial }: { initial: Account }) {
     H("");
   }
   function go(i: number) {
+    setPreview(undefined);
     T(i);
     close();
     scrollTo(0, 0);
@@ -365,6 +379,7 @@ function App({ initial }: { initial: Account }) {
   const missing = r.ids.filter((id) =>
     exam ? !r.picks[id]?.v.trim() : !r.checked[id],
   );
+  const progressText = `已答 ${r.ids.length - missing.length} 題，未答 ${missing.length} 題。`;
   const inExam = exam && !r.end;
   const selectedTab = tab === 0 && inExam ? 4 : tab;
   function visitHome() {
@@ -482,7 +497,24 @@ function App({ initial }: { initial: Account }) {
               exam={() => switchTab(4)}
             />
           )}
-          {tab === 4 && <Exams {...{ papers, all, group, choose, start }} />}
+          {preview && (
+            <ExamPrep
+              paper={preview}
+              back={backToList}
+              begin={(mins) =>
+                start(
+                  all.filter((q) => q.p === preview),
+                  "模擬考",
+                  mins,
+                )
+              }
+            />
+          )}
+          {tab === 4 && (
+            <Activity mode={preview ? "hidden" : "visible"}>
+              <Exams {...{ papers, group, choose, prepare }} />
+            </Activity>
+          )}
           {tab === 0 && !welcome && !r.end && (
             <>
               <div className={exam ? "row session timed" : "row session"}>
@@ -817,7 +849,9 @@ function App({ initial }: { initial: Account }) {
             </section>
           )}
           {tab === 1 && (
-            <Library {...{ papers, all, start, d, group, choose }} />
+            <Activity mode={preview ? "hidden" : "visible"}>
+              <Library {...{ papers, all, start, d, group, choose, prepare }} />
+            </Activity>
           )}
           {tab === 2 && (
             <>
@@ -895,33 +929,32 @@ function App({ initial }: { initial: Account }) {
       <footer>{toolbar}</footer>
       <AnimatePresence>
         {notice}
-        {sheet === "模擬考進行中" ? (
+        {(sheet === "確認交卷" || sheet === "模擬考進行中") && (
           <Notice
             key="submit"
-            title="模擬考進行中"
-            description="倒數中，交卷後才能離開或登入。"
-            action="檢查交卷"
+            title={
+              sheet === "模擬考進行中"
+                ? sheet
+                : exam
+                  ? "確認交卷？"
+                  : "結束練習？"
+            }
+            description={
+              progressText +
+              (sheet === "模擬考進行中"
+                ? "\n倒數中，交卷後才能離開或登入。"
+                : exam
+                  ? "\n交卷後無法修改答案。"
+                  : "")
+            }
+            action={exam ? "確認交卷" : "確認結束"}
             cancel="繼續作答"
             close={close}
-            accept={() => H("確認交卷")}
+            accept={() => commit(true)}
+            review={
+              missing.length ? () => nav(r.ids.indexOf(missing[0])) : undefined
+            }
           />
-        ) : (
-          sheet === "確認交卷" && (
-            <Notice
-              key="submit"
-              title={exam ? "確認交卷？" : "結束練習？"}
-              description={`已答 ${r.ids.length - missing.length} 題，未答 ${missing.length} 題。${exam ? "\n交卷後無法修改答案。" : ""}`}
-              action={exam ? "確認交卷" : "確認結束"}
-              cancel="繼續作答"
-              close={close}
-              accept={() => commit(true)}
-              review={
-                missing.length
-                  ? () => nav(r.ids.indexOf(missing[0]))
-                  : undefined
-              }
-            />
-          )
         )}
         {sheet && sheet !== "確認交卷" && sheet !== "模擬考進行中" && (
           <Sheet key="sheet" name={sheet} close={close}>
@@ -978,9 +1011,19 @@ function App({ initial }: { initial: Account }) {
                     </button>
                   ))}
                 </div>
-                <Line go={() => H("確認交卷")}>
-                  {exam ? "提前交卷" : "結束練習"}
-                </Line>
+                <div className="submit-summary">
+                  <small>
+                    {progressText}
+                    {exam && "交卷後無法修改答案。"}
+                  </small>
+                  <SmoothButton
+                    variant="solid"
+                    className="primary"
+                    onClick={() => commit(true)}
+                  >
+                    {exam ? "確認交卷" : "結束練習"}
+                  </SmoothButton>
+                </div>
                 {!exam && <Line go={() => switchTab(1)}>返回題庫</Line>}
               </>
             )}
@@ -1061,17 +1104,6 @@ function App({ initial }: { initial: Account }) {
                     登入後收藏與寫筆記
                   </button>
                 )}
-                <button
-                  className="primary"
-                  onClick={() =>
-                    start(
-                      all.filter((q) => q.p === detail.p),
-                      "整卷練習",
-                    )
-                  }
-                >
-                  整卷練習
-                </button>
               </div>
             )}
           </Sheet>

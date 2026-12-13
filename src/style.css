@@ -75,7 +75,6 @@ label,
 nav,
 .bar,
 .row,
-.tools,
 .actions,
 .numbers,
 .tabs {
@@ -309,18 +308,10 @@ input[type="checkbox"] {
   height: 18px;
   border-radius: 5px;
 }
-.tools,
 .tabs,
 .numbers,
 .filters {
   flex-wrap: wrap;
-}
-.tools {
-  gap: 15px;
-  margin: 12px 0;
-}
-.tools button:not(.primary) {
-  padding: 0 6px;
 }
 .bottom {
   position: sticky;
@@ -365,8 +356,7 @@ input[type="checkbox"] {
 .prev:disabled {
   color: var(--rule);
 }
-.bottom .primary,
-.tools .primary {
+.bottom .primary {
   flex: 1;
   margin: 0;
 }
@@ -550,7 +540,7 @@ textarea {
   }
   .line:hover,
   summary:hover,
-  .tools button:not(.primary):hover {
+  .filter:hover {
     color: var(--accent);
   }
 }
@@ -676,16 +666,10 @@ textarea {
   .sheet > .row {
     margin-bottom: 10px;
   }
-  .tools {
-    gap: 6px;
-  }
 }
 @media (max-width: 355px) {
   main {
     padding: 0 12px;
-  }
-  .tools button:not(.primary) {
-    padding: 0 3px;
   }
   .session {
     gap: 3px;
@@ -825,6 +809,7 @@ textarea {
   margin-top: 10px;
 }
 .paper-row h3 {
+  text-wrap: balance;
   font-size: 17px;
   font-weight: 650;
   line-height: 1.55;
@@ -832,23 +817,24 @@ textarea {
 .paper-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 12px;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+.paper-actions small {
+  text-wrap: balance;
+  word-break: keep-all;
+  margin-top: 4px;
+  font-size: 14px;
 }
 .paper-actions button {
-  flex: 1;
-  padding: 0 4px;
-  border-radius: 16px;
-  min-height: 66px;
-  white-space: normal;
-  line-height: 1.5;
-  font-weight: 650;
-  background: var(--calm);
-}
-.paper-actions button:first-child {
   background: var(--solid);
   color: #123e29;
+  min-height: 44px;
+  min-width: 88px;
+  padding: 0 14px;
+  border-radius: 13px;
+  font-weight: 650;
+  flex-shrink: 0;
 }
 .paper-row p {
   font-size: 15px;
@@ -859,12 +845,6 @@ p.reading {
   white-space: pre-line;
   font-size: var(--reading);
   line-height: 1.75;
-}
-@media (max-width: 380px) {
-  .paper-actions button {
-    padding: 0 8px;
-    font-size: 14px;
-  }
 }
 .policy {
   font-size: 12px;
@@ -924,22 +904,6 @@ p.reading {
 .exam-list .filters {
   margin: 15px 0 20px;
 }
-.exam-list .paper-row {
-  margin: 0;
-  min-height: 94px;
-}
-.exam-list .paper-row button {
-  background: var(--solid);
-  color: #123e29;
-  flex-shrink: 0;
-  padding: 0 14px;
-  border-radius: 11px;
-}
-.exam-list small {
-  font-variant-numeric: tabular-nums;
-  display: block;
-  margin-top: 4px;
-}
 .session {
   font-variant-numeric: tabular-nums;
 }
@@ -970,9 +934,6 @@ p.reading {
   }
   .session button:first-child {
     font-size: 15px;
-  }
-  .exam-list .paper-row button {
-    padding: 0 10px;
   }
 }
 
@@ -1243,13 +1204,6 @@ footer nav [data-slot="tabs-tab"] {
 [data-slot="progress-indicator"] {
   background: var(--accent);
 }
-.paper-actions button small {
-  display: block;
-  font-size: clamp(11px, 3vw, 13px);
-  font-weight: 450;
-  color: inherit;
-  margin-top: 2px;
-}
 .load-more {
   width: 100%;
   justify-content: center;
@@ -1358,4 +1312,179 @@ main:has(article) {
   font-size: 15px;
   font-weight: 600;
   margin-top: 6px;
+}
+
+.library .search,
+.library .filter,
+.library .random-practice {
+  min-height: 48px;
+  border-radius: 14px;
+  line-height: 1.4;
+}
+.library .search {
+  margin: 16px 0 10px;
+  padding: 0 14px;
+}
+.library .search input {
+  min-width: 0;
+  font-size: 16px;
+}
+.library .search svg {
+  color: var(--soft);
+  flex-shrink: 0;
+}
+.library .filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 10px;
+}
+.library .filter {
+  justify-content: space-between;
+  text-align: left;
+  gap: 6px;
+  padding: 6px clamp(10px, 2.4vw, 15px);
+  font-size: 15px;
+  font-weight: 550;
+}
+.library .filter::after {
+  flex-shrink: 0;
+  margin: -3px 2px 0 0;
+}
+.library .filter span {
+  text-wrap: balance;
+}
+.library .random-practice {
+  margin: 10px 0 0;
+  font-size: 16px;
+  min-height: 48px;
+  padding: 0 12px;
+}
+.library .result-count {
+  margin: 16px 0 12px;
+  font-size: 14px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 390px) {
+  .library .filters {
+    gap: 8px;
+  }
+  .library .filter {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 354px) {
+  .library .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.exam-prep {
+  max-width: 560px;
+  margin: auto;
+}
+.prep-back {
+  margin-bottom: 16px;
+  gap: 4px;
+}
+.exam-prep > small {
+  font-size: 15px;
+  color: var(--accent);
+  font-weight: 550;
+}
+.exam-prep h1 {
+  margin: 5px 0 20px;
+  font-size: clamp(23px, 5vw, 30px);
+  line-height: 1.45;
+}
+.prep-parts {
+  display: flex;
+  gap: 6px;
+  background: var(--wash);
+  padding: 16px 4px;
+  border-radius: 18px;
+}
+.prep-parts div {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--soft);
+}
+.prep-parts div + div {
+  border-left: 1px solid var(--rule);
+}
+.prep-parts b {
+  font-size: 18px;
+  color: var(--ink);
+}
+.prep-time {
+  margin: 22px 0 16px;
+}
+.prep-time label {
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.prep-time .row button {
+  font-size: 14px;
+}
+.prep-time .row button:disabled {
+  color: var(--soft);
+  font-weight: 400;
+}
+.minute-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  margin-top: 6px;
+}
+.minute-picker button {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--wash);
+  color: var(--accent);
+}
+.minute-picker button:disabled {
+  opacity: 0.45;
+}
+.minute-picker input {
+  width: 3ch;
+  text-align: center;
+  font-size: 32px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 2px solid var(--solid);
+  border-radius: 0;
+  margin-right: 5px;
+}
+.prep-time small {
+  color: var(--error);
+  margin-top: 8px;
+}
+.exam-prep p,
+.submit-summary small {
+  text-wrap: balance;
+  font-size: 14px;
+  color: var(--soft);
+  line-height: 1.7;
+}
+.exam-prep .primary {
+  min-height: 54px;
+}
+.submit-summary .primary {
+  margin-bottom: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .exam-prep {
+    animation: enter-page 0.34s ease-out;
+  }
 }

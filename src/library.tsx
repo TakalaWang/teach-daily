@@ -15,19 +15,45 @@ import {
 } from "./study";
 type Start = (qs: Q[], name: string, minutes?: number) => void;
 type Props = { all: Q[]; start: Start; d: Data; group: string };
-export function Exams({
-  papers,
-  all,
-  group,
-  choose,
-  start,
-}: {
+type Picker = {
   papers: Paper[];
-  all: Q[];
   group: string;
   choose: (v: string) => void;
-  start: Start;
+  prepare: (paper: Paper) => void;
+};
+function PaperRow({
+  p,
+  count,
+  run,
+  children,
+}: {
+  p: Paper;
+  count: number;
+  run: () => void;
+  children?: React.ReactNode;
 }) {
+  const full = count === p.qs.length;
+  return (
+    <div className="paper-row">
+      <div className="paper-actions">
+        <div>
+          <h3>
+            {p.year}　{p.sub}
+          </h3>
+          <small>
+            {label(p)} · {count} 題
+            {full && p.key ? ` · ${p.mins} 分鐘` : !p.key ? " · 範例" : ""}
+          </small>
+        </div>
+        <SmoothButton variant="soft" onClick={run}>
+          {full && p.key ? "模擬考" : "練習"}
+        </SmoothButton>
+      </div>
+      {children}
+    </div>
+  );
+}
+export function Exams({ papers, group, choose, prepare }: Picker) {
   const available = papers.filter(
     (p) => p.key && p.mins && (!group || p.groups.includes(group)),
   );
@@ -44,25 +70,12 @@ export function Exams({
       {available
         .filter((p) => p.year === current)
         .map((p) => (
-          <div className="paper-row row" key={p.id}>
-            <div>
-              <h3>{p.sub}</h3>
-              <small>
-                {label(p)} · {p.qs.length} 題 · {p.mins} 分鐘
-              </small>
-            </div>
-            <button
-              onClick={() =>
-                start(
-                  all.filter((q) => q.p === p),
-                  "模擬考",
-                  p.mins,
-                )
-              }
-            >
-              開始模擬考
-            </button>
-          </div>
+          <PaperRow
+            key={p.id}
+            p={p}
+            count={p.qs.length}
+            run={() => prepare(p)}
+          />
         ))}
     </section>
   );
@@ -74,10 +87,8 @@ export function Library({
   group,
   papers,
   choose,
-}: {
-  papers: Paper[];
-  choose: (v: string) => void;
-} & Props) {
+  prepare,
+}: Picker & Props) {
   const [year, Y] = useState(""),
     [sub, S] = useState(""),
     [type, T] = useState(""),
@@ -113,7 +124,7 @@ export function Library({
     results.length,
   );
   return (
-    <section>
+    <section className="library">
       <h1>歷屆題庫</h1>
       <div className="search">
         <Search />
@@ -163,60 +174,37 @@ export function Library({
           options={["", "未作答", "已作答"]}
           set={F}
         />
-      </div>
-      <div className="row tools">
         <Filter
           name="題數"
           value={count}
           options={[5, 10, 20, 30, 50].map((n) => n + " 題")}
           set={N}
         />
-        <button
-          className="primary"
-          disabled={!list.length}
-          onClick={() =>
-            start(shuffle(list).slice(0, parseInt(count)), "自訂練習")
-          }
-        >
-          <Shuffle />
-          隨機練習
-        </button>
       </div>
-      <small>
+      <SmoothButton
+        variant="solid"
+        className="primary random-practice"
+        disabled={!list.length}
+        onClick={() =>
+          start(shuffle(list).slice(0, parseInt(count)), "自訂練習")
+        }
+      >
+        <Shuffle />
+        隨機練習
+      </SmoothButton>
+      <small className="result-count">
         {results.length} 份試卷 · {list.length} 題
       </small>
       {results.slice(0, limit).map((p) => {
         const qs = matches.get(p)!;
         const full = qs.length === p.qs.length;
         return (
-          <div className="paper-row" key={p.id}>
-            <h3>
-              {p.year}　{p.sub}
-            </h3>
-            <small>
-              {label(p)} · {qs.length} 題
-            </small>
-            <div className="paper-actions">
-              <SmoothButton
-                variant="soft"
-                onClick={() => start(qs, full ? "整卷練習" : "篩選練習")}
-              >
-                <span>
-                  {full ? "整卷練習" : "練習 " + qs.length + " 題"}
-                  <small>不限時 · 即時訂正</small>
-                </span>
-              </SmoothButton>
-              {p.key && full && (
-                <SmoothButton
-                  variant="outline"
-                  onClick={() => start(qs, "模擬考", p.mins)}
-                >
-                  <span>
-                    開始模擬考<small>{p.mins} 分鐘 · 交卷對答案</small>
-                  </span>
-                </SmoothButton>
-              )}
-            </div>
+          <PaperRow
+            key={p.id}
+            p={p}
+            count={qs.length}
+            run={() => (full && p.key ? prepare(p) : start(qs, "篩選練習"))}
+          >
             {word &&
               qs.map((q) => (
                 <p key={q.id}>
@@ -224,7 +212,7 @@ export function Library({
                   {q.n}. <QuestionText text={q.t} />
                 </p>
               ))}
-          </div>
+          </PaperRow>
         );
       })}
       {more}

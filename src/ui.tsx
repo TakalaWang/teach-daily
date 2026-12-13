@@ -105,7 +105,7 @@ export function Filter({
         aria-haspopup="dialog"
         onClick={() => show(true)}
       >
-        {label(value)}
+        <span>{label(value)}</span>
       </button>
       <AnimatePresence>
         {open && (
