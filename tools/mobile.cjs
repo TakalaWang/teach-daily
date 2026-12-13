@@ -26,7 +26,18 @@ const { chromium, webkit } = require("@playwright/test"),
         await p.goto(process.argv[2] || "http://localhost:8787");
         await p.locator(".launch").waitFor();
         await snap("welcome");
-        await click("選擇類別與科目");
+        assert.equal(
+          await p.locator(".pick-scope").innerText(),
+          "國小 · 全部科目",
+        );
+        await click("開始練習");
+        await p.locator(".stem").waitFor();
+        assert.equal(
+          await p.locator(".scope button").innerText(),
+          "國小 · 全部科目",
+        );
+        await p.locator(".brand").click();
+        await p.locator(".pick-scope").click();
         await click("國小");
         await snap("subjects");
         await click("數學能力測驗");

@@ -78,7 +78,7 @@ function App({ initial }: { initial: Account }) {
     [d, D] = useState(initial.data),
     [sync, S] = useState("");
   const prefs = user ? d.preferences : localStorage;
-  const [category, setCategory] = useState<string>(prefs.group || ""),
+  const [category, setCategory] = useState<string>(prefs.group ?? "30"),
     [subject, setSubject] = useState<string>(prefs.subject || ""),
     [group, choose] = useState(category),
     [r, R] = useState(() => loadRound(d, category, prefs.subject));
@@ -469,7 +469,7 @@ function App({ initial }: { initial: Account }) {
         >
           {tab === 0 && welcome && (
             <Welcome
-              scope={prefs.subject == null ? "選擇類別與科目" : range}
+              scope={range}
               resume={!r.end && (active || !!d.practice_sessions[r.id])}
               start={() => {
                 if (!r.end && (active || d.practice_sessions[r.id])) {

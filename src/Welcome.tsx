@@ -164,7 +164,7 @@ export function Welcome({
         <ChevronDown />
       </button>
       <SmoothButton variant="solid" className="launch" onClick={start}>
-        {resume ? "繼續練習" : "直接開始"} <ArrowRight />
+        {resume ? "繼續練習" : "開始練習"} <ArrowRight />
       </SmoothButton>
       <SmoothButton variant="outline" className="mock-link" onClick={exam}>
         <Timer />
