@@ -38,6 +38,7 @@
   },
   "private": true,
   "devDependencies": {
-    "axe-core": "^4.14.1"
+    "axe-core": "^4.14.1",
+    "vite-plugin-pwa": "^2.0.0"
   }
 }

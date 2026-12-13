@@ -1,3 +1,4 @@
+import { ExamReport } from "./ExamReport";
 import { QuestionText } from "./question";
 import { useState } from "react";
 import { Search, Shuffle, ChevronDown } from "lucide-react";
@@ -57,7 +58,7 @@ export function Exams({
                 )
               }
             >
-              開始計時
+              開始模擬考
             </button>
           </div>
         ))}
@@ -197,8 +198,8 @@ export function Library({
                 {full ? "整卷練習" : "練習 " + qs.length + " 題"}
               </button>
               {p.key && full && (
-                <button onClick={() => start(qs, "模擬考試", p.mins)}>
-                  模擬考
+                <button onClick={() => start(qs, "模擬考", p.mins)}>
+                  開始模擬考
                 </button>
               )}
               <button onClick={() => open(p)}>原卷</button>
@@ -420,6 +421,9 @@ export function Stats({
                 {r.ids.length} 題
               </small>
             </summary>
+            {r.end && r.deadline && (
+              <ExamReport round={r} bank={map} data={d} />
+            )}
             {r.ids
               .filter((id) => map.has(id) && r.checked[id])
               .map((id) => (

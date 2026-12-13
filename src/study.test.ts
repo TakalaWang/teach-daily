@@ -139,3 +139,16 @@ it("移除紙本用筆須知並保留演算要求", () => {
   expect(qs.some((q) => q.c === "普通數學(須寫出演算過程或理由)")).toBe(true);
   expect(qs.every((q) => q.t.trim().length > 0)).toBe(true);
 });
+it("依試卷區分綜合題、寫作及非選擇題，題號重複仍可分辨", () => {
+  expect(papers.every((p) => p.qs.every((q) => q.part))).toBe(true);
+  const lang = papers.find(
+    (p) => p.year === "115 年" && p.sub === "國語文能力測驗",
+  )!;
+  expect(lang.qs[25].part).toBe("綜合題");
+  expect(lang.qs.at(-1)?.part).toBe("寫作");
+  const mixed = papers.find(
+    (p) => p.year === "110 年" && p.sub === "國語文能力測驗",
+  )!;
+  expect(mixed.qs[25].part).toBe("綜合題");
+  expect(mixed.qs[25].o.length).toBe(4);
+});

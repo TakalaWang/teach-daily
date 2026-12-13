@@ -1290,3 +1290,67 @@ footer nav [data-slot="tabs-tab"] {
     scroll-behavior: auto !important;
   }
 }
+.exam-report {
+  font-variant-numeric: tabular-nums;
+  margin: 14px 0 24px;
+}
+.exam-report p {
+  font-size: 14px;
+  color: var(--soft);
+  margin: 12px 0;
+}
+.scoreline {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--wash);
+  border-radius: 17px;
+  padding: 18px;
+  text-align: center;
+}
+.scoreline > div + div {
+  border-left: 1px solid var(--rule);
+}
+.scoreline small {
+  font-size: 13px;
+}
+.scoreline strong {
+  display: block;
+  font-size: 28px;
+  line-height: 1.35;
+  color: var(--accent);
+}
+.section-times {
+  width: 100%;
+  font-size: 15px;
+  text-align: right;
+}
+.section-times th:first-child {
+  text-align: left;
+}
+.section-times th,
+.section-times td {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.section-times thead th {
+  font-size: 14px;
+  color: var(--soft);
+  font-weight: 500;
+}
+.section-times td:last-child {
+  width: 34%;
+  padding-left: 22px;
+}
+.time-bar,
+.time-bar span {
+  display: block;
+  height: 5px;
+  background: var(--rule);
+  border-radius: 5px;
+}
+.time-bar {
+  margin-top: 5px;
+}
+.time-bar span {
+  background: var(--accent);
+}

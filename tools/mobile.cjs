@@ -43,7 +43,7 @@ const { chromium, webkit } = require("@playwright/test"),
           .getByText("模擬考")
           .click();
         await snap("exams");
-        await click("開始計時");
+        await click("開始模擬考");
         await p.locator(".choices button").first().click();
         await p.locator(".choices button").nth(1).click();
         assert.equal(await p.locator(".result").count(), 0);
@@ -68,6 +68,8 @@ const { chromium, webkit } = require("@playwright/test"),
         await click("交卷");
         await p.locator(".sheet button.primary").click();
         await p.getByText("模擬考結果").waitFor();
+        assert.equal(await p.locator(".section-times tbody tr").count(), 3);
+        await snap("results");
         await p
           .locator(width > 760 ? "header nav" : "footer nav")
           .getByText("題庫")
@@ -82,6 +84,12 @@ const { chromium, webkit } = require("@playwright/test"),
         await p.locator(".example summary").click();
         console.log(width, "passed");
         if (browser === chromium) {
+          await p.waitForFunction(() => !!navigator.serviceWorker.controller);
+          const client = await p.context().newCDPSession(p);
+          const { installabilityErrors } = await client.send(
+            "Page.getInstallabilityErrors",
+          );
+          assert.deepEqual(installabilityErrors, []);
           await p.context().setOffline(true);
           await p.reload();
           await p.locator(".stem").waitFor();

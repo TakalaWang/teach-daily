@@ -8,14 +8,7 @@ export const letters = "ABCD";
 export const label = (p: Paper) =>
   p.groups.length === 5 ? "全類科" : p.groups.map((g) => groups[g]).join("、");
 export const title = (q: Q) =>
-  q.p.year +
-  " · " +
-  q.p.sub +
-  " · " +
-  (q.o.length ? "選擇" : "非選擇") +
-  "第 " +
-  q.n +
-  " 題";
+  q.p.year + " · " + q.p.sub + " · " + q.part + "第 " + q.n + " 題";
 export const date = (at: number | string) =>
   new Date(at).toLocaleString("zh-TW", {
     month: "numeric",

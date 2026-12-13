@@ -98,10 +98,11 @@ def questions(h, a, sub):
     mins = int(time[1]) if time else 100 if "國語" in sub else 80
     q = []
 
-    def add(n, t, choices, ans, ctx="", simple=False):
+    def add(n, t, choices, ans, ctx="", simple=False, part=None):
         q.append(
             dict(
                 n=n,
+                part=part or ("選擇題" if choices else "非選擇題"),
                 t=compact(t) or "請參閱原卷",
                 o=choices if all(choices) else list("ABCD"),
                 a=ans,
@@ -127,7 +128,8 @@ def questions(h, a, sub):
     for m in marks:
         if m.start() < end:
             by.setdefault(int(m[1]), m)
-    if "國語文" in sub and "題號 26-35" in s and len(a) == 25:
+    mixed_choices = "國語文" in sub and "題號 26-35" in s
+    if mixed_choices and len(a) == 25:
         a += [""] * 10
     if "試題舉例" in s[:130] or "例題 1." in s[:200]:
         for part in re.split(r"(?m)^例題 *[0-9]*[.]?", s)[1:]:
@@ -204,6 +206,7 @@ def questions(h, a, sub):
             ans,
             ctx.get(n, ""),
             safe,
+            "綜合題" if mixed_choices and 26 <= n <= 35 else "選擇題",
         )
     essay = s[end:]
     writing = re.search(
@@ -216,6 +219,7 @@ def questions(h, a, sub):
         r"(?m)(?=^(?:第?[二三四貳參肆](?:部分)?[、.．]\s*)?綜合題[ (（])", essay
     )
     for section in sections:
+        part = "綜合題" if "綜合題" in section.split("\n", 1)[0] else "非選擇題"
         ms = list(re.finditer(r"(?m)^(\d{1,2})[.、]", section))
         bounds = re.search(r"題號\s*(\d+)\s*[-－~至]\s*(\d+)", section[:130])
         if bounds:
@@ -236,7 +240,7 @@ def questions(h, a, sub):
             if ordered:
                 ms = ordered
         if not ms and len(section) > 60:
-            add(1, section, [], "")
+            add(1, section, [], "", part=part)
         for i, m in enumerate(ms):
             block = section[
                 m.end() : ms[i + 1].start() if i + 1 < len(ms) else len(section)
@@ -249,9 +253,9 @@ def questions(h, a, sub):
                             (k.start() for k in ms if k[1] == z[1]), m.start()
                         )
                     ]
-            add(int(m[1]), block.split("閱讀下文後，回答")[0], [], "", context)
+            add(int(m[1]), block.split("閱讀下文後，回答")[0], [], "", context, part=part)
     if writing:
-        add(1, s[end + writing.start() :], [], "")
+        add(1, s[end + writing.start() :], [], "", part="寫作")
     return mins, q
 
 

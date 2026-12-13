@@ -1,4 +1,43 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
-export default defineConfig({ plugins: [react(), tailwind()] });
+import { VitePWA } from "vite-plugin-pwa";
+
+export default defineConfig({
+  plugins: [
+    react(),
+    tailwind(),
+    VitePWA({
+      manifest: false,
+      injectRegister: "inline",
+      workbox: {
+        clientsClaim: true,
+        // Wait until open sessions close to avoid interrupting an exam.
+        skipWaiting: false,
+        cleanupOutdatedCaches: true,
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        globPatterns: [
+          "index.html",
+          "assets/*.{css,js}",
+          "bank.json",
+          "*.png",
+          "logo.svg",
+          "manifest.webmanifest",
+        ],
+        navigateFallbackAllowlist: [/^\/(?:\?.*)?$/],
+        runtimeCaching: [
+          {
+            urlPattern: ({ sameOrigin, url }) =>
+              sameOrigin && url.pathname.startsWith("/original/"),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "exam-pages",
+              expiration: { maxEntries: 100 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
+      },
+    }),
+  ],
+});

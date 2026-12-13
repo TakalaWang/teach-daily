@@ -20,6 +20,7 @@ export type Paper = {
   qs: Item[];
 };
 type Item = {
+  part: "選擇題" | "綜合題" | "非選擇題" | "寫作";
   ruling?: boolean;
   n: number;
   t: string;
@@ -45,6 +46,7 @@ export type Round = {
   start: number;
   end?: number;
   deadline?: number;
+  seconds?: Record<string, number>;
   picks: Record<string, Picked>;
   checked: Record<string, boolean>;
 };
@@ -127,6 +129,7 @@ export function round(qs: Q[], title = "每日練習", mins = 0): Round {
     i: 0,
     title,
     start,
+    seconds: mins ? {} : undefined,
     deadline: mins ? start + mins * 60000 : undefined,
     picks: {},
     checked: {},

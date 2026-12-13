@@ -1,3 +1,6 @@
+import { Install, useInstallation } from "./Install";
+import { ExamReport } from "./ExamReport";
+import { recordTime, duration } from "./timing";
 import { TabsRoot, TabsList, TabsTab, TabsIndicator } from "./smoothui";
 import { QuestionText } from "./question";
 import { Setup } from "./Setup";
@@ -70,6 +73,7 @@ function loadRound(d: Data, group: string, subject?: string) {
   );
 }
 function App({ initial }: { initial: Account }) {
+  const installation = useInstallation();
   const [user, U] = useState(initial.user),
     [name, N] = useState(initial.name),
     [d, D] = useState(initial.data),
@@ -112,6 +116,7 @@ function App({ initial }: { initial: Account }) {
     write([...changes, ["practice_sessions", x.id, x]]);
   }
   function update(delta: Partial<Picked>, instant = true) {
+    if (r.deadline && Date.now() >= r.deadline) return commit(true);
     const x = { ...r, picks: { ...r.picks, [q.id]: { ...pick, ...delta } } };
     R(x);
     if (instant && user) saveRound(x);
@@ -147,9 +152,16 @@ function App({ initial }: { initial: Account }) {
   }, [user]);
   useEffect(() => {
     if (r.end || !r.deadline) return;
-    const t = setInterval(() => tick(Date.now()), 1000);
-    if (sec <= 0) commit(true);
-    return () => clearInterval(t);
+    const refresh = () => tick(Date.now());
+    const t = setInterval(refresh, 500);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [r.id, r.end]);
+  useEffect(() => {
+    if (r.deadline && !r.end && sec <= 0) commit(true);
   }, [r.id, r.end, sec]);
   function close() {
     H("");
@@ -214,16 +226,8 @@ function App({ initial }: { initial: Account }) {
     H(key ? "答案卷" : "原始試卷");
   }
   function nav(i: number) {
-    const x = { ...r, i };
-    if (exam && !checked)
-      x.picks = {
-        ...r.picks,
-        [q.id]: {
-          ...pick,
-          sec:
-            (pick.sec || 0) + Math.round((Date.now() - started.current) / 1000),
-        },
-      };
+    if (r.deadline && Date.now() >= r.deadline) return commit(true);
+    const x = { ...recordTime(r, Date.now()), i };
     if (user) saveRound(x);
     else R(x);
     started.current = Date.now();
@@ -231,8 +235,12 @@ function App({ initial }: { initial: Account }) {
     scrollTo(0, 0);
   }
   function commit(end = false, choice?: string) {
-    const at = Date.now(),
-      x = { ...r, checked: { ...r.checked }, picks: { ...r.picks } },
+    const at = Math.min(Date.now(), r.deadline ?? Infinity),
+      x = {
+        ...recordTime(r, at),
+        checked: { ...r.checked },
+        picks: { ...r.picks },
+      },
       changes: Change[] = [];
     if (choice) x.picks[q.id] = { ...pick, v: choice };
     for (const id of end ? r.ids : [q.id]) {
@@ -248,8 +256,11 @@ function App({ initial }: { initial: Account }) {
         at,
         ok: mark(item, p.v),
         sec:
+          x.seconds?.[id] ??
           (p.sec || 0) +
-          (id === q.id ? Math.round((at - started.current) / 1000) : 0),
+            (id === q.id
+              ? Math.max(0, Math.round((at - started.current) / 1000))
+              : 0),
       };
       x.checked[id] = true;
       changes.push(["attempts", a.id, a]);
@@ -493,7 +504,7 @@ function App({ initial }: { initial: Account }) {
             <article key={q.id}>
               <div className="row meta">
                 <span>
-                  {q.p.year} · {q.p.sub} · {q.o.length ? "" : "非選"}第 {q.n} 題
+                  {q.p.year} · {q.p.sub} · {q.part}第 {q.n} 題
                 </span>
                 <button
                   aria-label="收藏題目"
@@ -779,18 +790,16 @@ function App({ initial }: { initial: Account }) {
         {tab === 0 && !welcome && r.end && (
           <section>
             <h1>{exam ? "模擬考結果" : "本回完成"}</h1>
-            {exam && (
+            {exam ? (
+              <ExamReport round={r} bank={by} data={d} />
+            ) : (
               <p>
-                {q.p.year} · {q.p.sub} · 用時{" "}
-                {Math.ceil((r.end - r.start) / 60000)} 分鐘
+                答對 {mine.filter((a) => a.ok).length} 題 · 答錯{" "}
+                {mine.filter((a) => a.ok === false).length} 題 · 未計分{" "}
+                {mine.filter((a) => a.ok === null).length} 題 · 未答{" "}
+                {r.ids.length - mine.length} 題
               </p>
             )}
-            <p>
-              答對 {mine.filter((a) => a.ok).length} 題 · 答錯{" "}
-              {mine.filter((a) => a.ok === false).length} 題 · 未計分{" "}
-              {mine.filter((a) => a.ok === null).length} 題 · 未答{" "}
-              {r.ids.length - mine.length} 題
-            </p>
             {wrong.length > 0 && (
               <button
                 className="primary"
@@ -816,7 +825,10 @@ function App({ initial }: { initial: Account }) {
               <Line
                 key={id}
                 go={() => inspect(by.get(id)!)}
-                small={title(by.get(id)!)}
+                small={
+                  title(by.get(id)!) +
+                  (r.seconds ? " · " + duration(r.seconds[id] || 0) : "")
+                }
               >
                 {i + 1}　
                 {r.checked[id] ? summary(d.attempts[r.id + ":" + id]) : "未答"}
@@ -847,6 +859,7 @@ function App({ initial }: { initial: Account }) {
                 {login}
               </>
             )}
+            <Install {...installation} />
             <Line small={range} go={() => H("練習設定")}>
               每日練習設定
             </Line>
@@ -1097,21 +1110,6 @@ Promise.all([fetch("/bank.json").then((r) => r.json()), account()])
     all = indexBank(papers);
     by = new Map(all.map((q) => [q.id, q]));
     root.render(<App initial={initial} />);
-    if ("serviceWorker" in navigator)
-      navigator.serviceWorker
-        .register("/sw.js")
-        .then(() => navigator.serviceWorker.ready)
-        .then((reg) =>
-          reg.active?.postMessage([
-            "/",
-            "/logo.svg",
-            "/bank.json",
-            ...[
-              ...document.querySelectorAll("script[src],link[rel=stylesheet]"),
-            ].map((el) => el.getAttribute("src") || el.getAttribute("href")),
-          ]),
-        )
-        .catch(() => {});
   })
   .catch(() =>
     root.render(

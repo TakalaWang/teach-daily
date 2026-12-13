@@ -19,6 +19,14 @@ for (let i = 0; i < 6; i++) {
     const script = html.match(/src="(\/assets\/[^"]+\.js)"/)[1];
     assert(live.includes(script), "Production bundle has not updated yet");
     await get(script);
+    const manifest = await (await get("/manifest.webmanifest")).json();
+    assert.equal(manifest.display, "standalone");
+    for (const icon of manifest.icons) await get(icon.src);
+    const worker = await (await get("/sw.js")).text();
+    assert(
+      worker.includes(script.slice(1)) && worker.includes("bank.json"),
+      "PWA cache does not match the release",
+    );
     assert(
       bank.equals(Buffer.from(await (await get("/bank.json")).arrayBuffer())),
       "Question bank differs",
