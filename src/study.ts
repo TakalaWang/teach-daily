@@ -86,6 +86,17 @@ export const indexBank = (papers: Paper[]) =>
   papers.flatMap((p) =>
     p.qs.map((q, i) => ({
       ...q,
+      // The paper-only pen and answer-sheet instructions precede the actual question.
+      c: q.c.replace(
+        /^(?:非選擇題|綜合題)\(占\d+分\)說明：.{0,260}?(?:該題不予計分|(?:不得|不可)擅自更改題號|並自行書寫題號後依序作答)。/u,
+        "",
+      ),
+      t: q.t
+        .replace(
+          /^(寫作\(占\d+分\))說明：無須抄題，.{0,160}?題目：/u,
+          "$1\n題目：",
+        )
+        .replace(/試題至此為止[。！]?$/u, ""),
       id: p.id + "-" + i,
       p,
       topic: topics.find((x) => (q.t + q.o.join("")).includes(x)) || p.sub,

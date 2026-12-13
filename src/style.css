@@ -1,15 +1,15 @@
 @import "tailwindcss";
 :root {
   font-family: "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
-  --bg: #f6f8f5;
+  --bg: #f3faf4;
   --paper: #fff;
-  --ink: #192f2d;
-  --soft: #566e68;
-  --rule: #dbe4df;
-  --calm: #edf3ee;
-  --wash: #e4f3ea;
-  --accent: #116658;
-  --solid: #116658;
+  --ink: #152f24;
+  --soft: #52695c;
+  --rule: #d7e6db;
+  --calm: #f1f8f2;
+  --wash: #dff6e4;
+  --accent: #1c6343;
+  --solid: #adf0bd;
   --error: #a0392f;
   --pink: #fff1ed;
   --light: #f3faed;
@@ -27,7 +27,7 @@
   --accent: #93dfbb;
   --error: #ffa291;
   --pink: #402825;
-  --solid: #136a58;
+  --solid: #a7e6b7;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -42,7 +42,7 @@
     --accent: #93dfbb;
     --error: #ffa291;
     --pink: #402825;
-    --solid: #136a58;
+    --solid: #a7e6b7;
     color-scheme: dark;
   }
 }
@@ -142,7 +142,7 @@ nav button {
   color: var(--soft);
 }
 nav button[aria-current] {
-  background: var(--wash);
+  background: transparent;
   color: var(--accent);
   font-weight: 700;
 }
@@ -264,11 +264,11 @@ small {
 }
 .stem,
 .sample {
-  font-size: calc(var(--reading) + 3px);
+  font-size: calc(var(--reading) + 1px);
   line-height: 1.7;
-  letter-spacing: 0.02em;
-  margin: 18px 0 27px;
-  font-weight: 650;
+  letter-spacing: 0.015em;
+  margin: 16px 0 24px;
+  font-weight: 550;
 }
 .choices,
 .stack {
@@ -318,7 +318,7 @@ small {
 .choices .selected b,
 .choices .correct b {
   background: var(--solid);
-  color: white;
+  color: #123e29;
 }
 .choices .bad b {
   background: var(--error);
@@ -388,7 +388,7 @@ input[type="checkbox"] {
   margin: 12px 0;
 }
 .primary {
-  color: white;
+  color: #123e29;
   background: var(--solid);
 }
 .primary:disabled {
@@ -595,7 +595,7 @@ textarea {
     border-color: var(--accent);
   }
   .primary:not(:disabled):hover {
-    background: #0a5046;
+    background: #8ce9a5;
   }
   .line:hover,
   summary:hover,
@@ -664,7 +664,6 @@ textarea {
     padding: 0 18px;
     margin: 10px auto calc(40px + var(--nav, 0px) + env(safe-area-inset-bottom));
   }
-  body,
   header {
     background: var(--paper);
   }
@@ -694,7 +693,7 @@ textarea {
   .stem {
     font-size: calc(var(--reading) + 1px);
     margin: 14px 0 19px;
-    line-height: 1.65;
+    line-height: 1.75;
   }
   .choices {
     gap: 10px;
@@ -720,7 +719,7 @@ textarea {
     bottom: calc(var(--nav, 0px) + env(safe-area-inset-bottom));
     padding: 9px 0;
     gap: 10px;
-    background: var(--paper);
+    background: var(--bg);
   }
   .bottom .primary,
   .prev {
@@ -924,7 +923,7 @@ textarea {
 }
 .paper-actions button:first-child {
   background: var(--solid);
-  color: white;
+  color: #123e29;
 }
 .paper-row p {
   font-size: 15px;
@@ -1020,7 +1019,7 @@ p.reading {
 }
 .exam-list .paper-row button {
   background: var(--solid);
-  color: white;
+  color: #123e29;
   flex-shrink: 0;
   padding: 0 14px;
   border-radius: 11px;
@@ -1086,11 +1085,208 @@ p.reading {
 }
 @media (max-width: 760px) {
   .timed {
-    background: var(--paper);
+    background: var(--bg);
   }
 }
 @media (max-width: 360px) {
   .clock svg {
     display: none;
+  }
+}
+
+/* SmoothUI navigation */
+nav [data-slot="tabs-list"] {
+  padding: 3px;
+  gap: 2px;
+  background: var(--calm);
+  border-radius: 18px;
+}
+nav [data-slot="tabs-tab"] {
+  white-space: nowrap;
+  border-radius: 15px;
+}
+nav [data-slot="tabs-indicator"] {
+  background: var(--solid);
+  border-radius: 15px;
+  border: 0;
+  box-shadow: none;
+}
+nav button[aria-current] {
+  color: #123e29;
+}
+nav button:hover {
+  background: transparent;
+}
+footer nav [data-slot="tabs-list"] {
+  margin: auto;
+  width: calc(100% - 20px);
+  background: transparent;
+}
+footer nav [data-slot="tabs-tab"] {
+  font-size: 12px;
+  padding: 4px 0;
+  gap: 2px;
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  header nav [data-slot="tabs-tab"] {
+    padding: 0 5px;
+  }
+  header nav button svg {
+    display: none;
+  }
+}
+.welcome .categories button {
+  min-height: 78px;
+  gap: 10px;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  font-size: 17px;
+}
+.welcome .categories svg {
+  width: 24px;
+  height: 24px;
+  color: var(--accent);
+}
+.welcome .exam-entry {
+  background: var(--solid);
+  color: #123e29;
+}
+.welcome .subjects button {
+  min-height: 52px;
+}
+.setup h1 {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+@media (max-width: 760px) {
+  section,
+  article {
+    background: transparent;
+  }
+  .choices button:not(.bad, .correct, .selected) {
+    background: var(--paper);
+  }
+  .categories button,
+  .subjects button,
+  .choices button {
+    border-radius: 15px;
+  }
+  .filter {
+    background: var(--paper);
+  }
+  .reading {
+    background: var(--wash);
+  }
+}
+@media (max-width: 360px) {
+  .welcome .categories button {
+    gap: 6px;
+    font-size: 15px;
+  }
+  .welcome .categories svg {
+    width: 20px;
+  }
+}
+.question-text {
+  min-width: 0;
+  white-space: pre-line;
+  line-break: strict;
+}
+.subquestion {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.6em;
+  align-items: baseline;
+  margin-block-start: 0.85em;
+  font-weight: 450;
+  line-height: 1.8;
+}
+.subquestion > span:first-child {
+  color: var(--accent);
+  background: var(--wash);
+  padding: 0 0.46em;
+  line-height: 1.75;
+  border-radius: 8px;
+  font-size: 0.88em;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.subquestion:first-child {
+  margin-top: 0;
+}
+.reading .subquestion > span:first-child {
+  background: var(--paper);
+}
+.stem,
+.reading,
+.choices button,
+.subquestion {
+  overflow-wrap: anywhere;
+}
+@keyframes enter-page {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes enter-question {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  main,
+  .sheet,
+  .result {
+    animation: enter-page 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  article,
+  .setup {
+    animation: enter-question 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .shade {
+    animation: reveal 0.18s ease-out;
+  }
+  button:not([data-slot]) {
+    transition:
+      scale 0.16s ease-out,
+      background-color 0.18s,
+      color 0.18s,
+      border-color 0.18s;
+  }
+  button:not(:disabled):active {
+    scale: 0.975;
+  }
+  .track span,
+  .choices b {
+    transition:
+      background-color 0.24s,
+      color 0.24s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

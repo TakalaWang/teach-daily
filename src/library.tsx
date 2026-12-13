@@ -1,3 +1,4 @@
+import { QuestionText } from "./question";
 import { useState } from "react";
 import { Search, Shuffle, ChevronDown } from "lucide-react";
 import { Filter, Group, label, Line, title, date } from "./ui";
@@ -207,7 +208,7 @@ export function Library({
               qs.map((q) => (
                 <p key={q.id}>
                   {q.o.length ? "" : "非選"}
-                  {q.n}. {q.t}
+                  {q.n}. <QuestionText text={q.t} />
                 </p>
               ))}
           </div>
@@ -295,7 +296,7 @@ export function Reviews({
           )}
         </>
       ) : (
-        <p>目前沒有符合的題目。完成練習後，這裡會整理你需要再看的內容。</p>
+        <p>尚無題目</p>
       )}
     </section>
   );

@@ -133,3 +133,9 @@ it("所有類科的每日練習都遵守選定科目，包括各類科共用的�
     }
   }
 });
+
+it("移除紙本用筆須知並保留演算要求", () => {
+  expect(qs.some((q) => q.c.includes("不可使用擦擦筆"))).toBe(false);
+  expect(qs.some((q) => q.c === "普通數學(須寫出演算過程或理由)")).toBe(true);
+  expect(qs.every((q) => q.t.trim().length > 0)).toBe(true);
+});

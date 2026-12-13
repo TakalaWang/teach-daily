@@ -1,7 +1,24 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  BookOpen,
+  GraduationCap,
+  Sprout,
+  Accessibility,
+  Lightbulb,
+  LayoutGrid,
+} from "lucide-react";
 import { groups, type Q } from "./study";
 
+const categories = [
+  ["30", BookOpen],
+  ["40", GraduationCap],
+  ["10", Sprout],
+  ["21", Accessibility],
+  ["22", Lightbulb],
+  ["", LayoutGrid],
+] as const;
 export function Setup({
   all,
   begin,
@@ -12,12 +29,12 @@ export function Setup({
   const [category, select] = useState<string | null>(null);
   if (category === null)
     return (
-      <div className="setup">
+      <div className="setup" key="category">
         <h1>選擇類別</h1>
         <div className="categories">
-          {["30", "40", "10", "21", "22", ""].map((id) => (
+          {categories.map(([id, Icon]) => (
             <button key={id} onClick={() => select(id)}>
-              {groups[id] || "全部類別"}
+              <Icon aria-hidden="true" /> {groups[id] || "全部類別"}
             </button>
           ))}
         </div>
@@ -36,7 +53,7 @@ export function Setup({
       .map((q) => q.p.sub),
   );
   return (
-    <div className="setup">
+    <div className="setup" key="subject">
       <div className="row">
         <button aria-label="返回選擇類別" onClick={() => select(null)}>
           <ChevronLeft size={18} />
