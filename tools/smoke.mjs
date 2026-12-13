@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { setTimeout as wait } from "node:timers/promises";
+
+const origin = "https://teach.takalawang.dev";
+async function get(path) {
+  const response = await fetch(origin + path, {
+    signal: AbortSignal.timeout(20000),
+  });
+  assert.equal(response.status, 200, path);
+  return response;
+}
+
+const html = await readFile("dist/index.html", "utf8");
+const bank = await readFile("dist/bank.json");
+for (let i = 0; i < 6; i++) {
+  try {
+    const live = await (await get("/")).text();
+    const script = html.match(/src="(\/assets\/[^"]+\.js)"/)[1];
+    assert(live.includes(script), "Production bundle has not updated yet");
+    await get(script);
+    assert(
+      bank.equals(Buffer.from(await (await get("/bank.json")).arrayBuffer())),
+      "Question bank differs",
+    );
+    assert.equal((await (await get("/api/account")).json()).user, "");
+    assert.match(
+      (await (await get("/api/auth/config")).json()).client,
+      /\.apps\.googleusercontent\.com$/,
+    );
+    console.log("Verified", origin, script);
+    break;
+  } catch (error) {
+    if (i === 5) throw error;
+    await wait(5000);
+  }
+}
