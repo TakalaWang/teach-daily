@@ -1,3 +1,4 @@
+import { officialExample } from "./example";
 import { createEmptyCard, fsrs, Rating, type Card } from "ts-fsrs";
 export const groups: Record<string, string> = {
   "10": "幼兒園",
@@ -169,6 +170,7 @@ export function daily(all: Q[], d: Data, group: string, now = Date.now()) {
   return [...new Set(batch)].slice(0, 10);
 }
 export function prompt(q: Q, v: string, mode: string) {
+  const ref = officialExample(q);
   return [
     "請以臺灣教師資格考試閱卷教師的角度進行「" + mode + "」。",
     q.p.year +
@@ -182,6 +184,13 @@ export function prompt(q: Q, v: string, mode: string) {
     q.c,
     q.t,
     "我的作答：" + v,
+    ref &&
+      [
+        ref.attribution,
+        ref.source,
+        ...ref.points,
+        "請接受其他有理據的答案，範例並非唯一給分標準。",
+      ].join("\n"),
     "依題內配分逐項檢視得分要點、概念錯誤、遺漏處及可行的修改方式，並提供一份考場可寫完的示範答案與複習方向。",
     mode === "模擬閱卷"
       ? "請估計各項及總得分，說明依據。"

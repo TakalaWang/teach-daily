@@ -28,7 +28,11 @@ npm run dev
 
 ### Google 登入
 
-通行密鑰已上線。若要啟用 Google，需為此站建立 Google Identity Services 的 Web OAuth 用戶端，將 https://teach.takalawang.dev 設為授權 JavaScript 來源。以 Worker 變數 GOOGLE_CLIENT_ID 設定公開 ID，重新部署。無需提供或儲存 Client Secret。Google 與通行密鑰帳號不會自動合併。上線後以實際 Google 帳號測試登入、登出與重登。
+已設定 Google Identity Services 網頁用戶端，唯一授權 JavaScript 來源為 https://teach.takalawang.dev 。Worker 變數 GOOGLE_CLIENT_ID 為公開 ID，無需儲存 Client Secret。Google 與通行密鑰帳號分開保存。[隱私權政策](https://teach.takalawang.dev/privacy)
+
+### 官方答題範例
+
+112 年國小「課程教學與評量」非選第 3 題收錄[教師資格考試專案辦公室《素養導向試題問答集及試題範例》](https://tqa.rcpet.edu.tw/TEA_Exam/TEA06.aspx)第 11–13 頁的答題摘要。中等學校同題引用國小範例。未找到涵蓋所有年度的官方申論解答集。
 
 ## 題庫更新
 

@@ -1,3 +1,4 @@
+import { Example } from "./ui";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -576,9 +577,12 @@ function App({ initial }: { initial: Account }) {
                     </select>
                   )}
                   {!q.o.length && (
-                    <button onClick={() => H("AI 批改指令")}>
-                      複製 AI 批改指令
-                    </button>
+                    <>
+                      <Example q={q} />
+                      <button onClick={() => H("AI 批改指令")}>
+                        複製 AI 批改指令
+                      </button>
+                    </>
                   )}
                   {user && d.review_cards[q.id] && (
                     <small>
@@ -655,7 +659,17 @@ function App({ initial }: { initial: Account }) {
               {exam && <button onClick={() => H("確認交卷")}>交卷</button>}
             </div>
             {!focused && !user && (
-              <small className="hint">免登入練習 · 登入後可保存作答紀錄</small>
+              <small className="hint">
+                免登入練習 · 登入後可保存作答紀錄 ·{" "}
+                <a
+                  style={{ display: "inline", textDecoration: "underline" }}
+                  href="/privacy"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  隱私權政策
+                </a>
+              </small>
             )}
           </>
         )}
@@ -804,6 +818,9 @@ function App({ initial }: { initial: Account }) {
               >
                 試題疑義釋復 ↗
               </a>
+              <a href="/privacy" target="_blank" rel="noopener">
+                隱私權政策 ↗
+              </a>
               <a href="/coverage.csv">下載題庫清冊</a>
               <p>
                 訪客的作答只存在本頁。登入後，帳號識別資料、作答、筆記及複習排程會存到
@@ -903,6 +920,7 @@ function App({ initial }: { initial: Account }) {
                   )}
                   {!detail.o.length && (
                     <>
+                      <Example q={detail} />
                       <Prompt q={detail} v={a.v} />
                       {user &&
                         note(

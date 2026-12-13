@@ -1,3 +1,5 @@
+import { Example } from "./ui";
+import { officialExample } from "./example";
 import { useState } from "react";
 import { Search, Shuffle, Clock3, BookOpen, ChevronDown } from "lucide-react";
 import { Group, label, Line, title, date, letters } from "./ui";
@@ -57,6 +59,14 @@ export function Library({
     <section>
       <h1>歷屆題庫</h1>
       <p>民國 94–115 年 · {papers.length} 份試卷與範例</p>
+      <button
+        onClick={() => start(
+          all.filter(q => officialExample(q) && q.p.groups.includes(group === "40" ? "40" : "30")),
+          "官方範例練習"
+        )}
+      >
+        練習官方範例題 · 評量即學習 →
+      </button>
       <div className="search">
         <Search />
         <input
@@ -146,10 +156,14 @@ export function Library({
                 </p>
               ))}
               <button onClick={() => start([q], "單題練習")}>練習這題</button>
-              <details>
-                <summary>查看答案</summary>
-                {q.a === "*" ? "送分" : q.a || "未提供標準答案"}
-              </details>
+              {officialExample(q) ? (
+                <Example q={q} />
+              ) : (
+                <details>
+                  <summary>查看答案</summary>
+                  {q.a === "*" ? "送分" : q.a || "未提供標準答案"}
+                </details>
+              )}
             </details>
           ))
         : eligible.slice(0, limit).map((p) => (

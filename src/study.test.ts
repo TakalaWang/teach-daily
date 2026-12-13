@@ -107,3 +107,11 @@ describe("個人化學習", () => {
     expect(prompt(x, "我的回覆", "模擬閱卷")).toContain("我的回覆");
   });
 });
+it("官方示例只配對 112 年國小及中等同題，附上來源且不計分", () => {
+  const matched = qs.filter((q) =>
+    !q.o.length && prompt(q, "回覆", "改善答案").includes("試題研發組"),
+  );
+  expect(matched.map((q) => q.p.groups[0]).sort()).toEqual(["30", "40"]);
+  expect(matched[0].t).toBe(matched[1].t);
+  expect(mark(matched[0], "測試")).toBeNull();
+});

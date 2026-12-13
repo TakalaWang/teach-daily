@@ -4,6 +4,9 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "account_id": "b9738960ff58560b66f2f84e3f843ea9",
+  "vars": {
+    "GOOGLE_CLIENT_ID": "219469859681-fd5edvsrdb0m54rgd3hckqqhtos6ggqk.apps.googleusercontent.com",
+  },
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "teach.takalawang.dev", "custom_domain": true }],

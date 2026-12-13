@@ -1,3 +1,4 @@
+import { officialExample } from "./example";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { Dialog } from "radix-ui";
 import { X, ChevronRight, Copy, Check, KeyRound, UserPlus } from "lucide-react";
@@ -140,6 +141,8 @@ export function Login({
         if (!config.client) return;
         const s = document.createElement("script");
         s.src = "https://accounts.google.com/gsi/client";
+        s.onerror = () =>
+          set("Google 登入元件載入失敗，請確認網路後再開啟登入視窗。");
         s.onload = () => {
           if (!google.current) return;
           const id = (window as any).google.accounts.id;
@@ -175,7 +178,7 @@ export function Login({
         {save
           ? "登入後會將這回作答存入你的帳號。"
           : "登入後，新作答會儲存到你的帳號。"}
-        使用已同步的通行密鑰，可在其他裝置繼續練習。
+        Google 與通行密鑰的紀錄分開保存，請使用原本的登入方式。
       </p>
       <div ref={google} />
       <button className="primary" onClick={() => key(false)}>
@@ -187,7 +190,10 @@ export function Login({
         首次使用，建立通行密鑰
       </button>
       <small>
-        通行密鑰由裝置管理。請啟用密鑰同步，避免更換裝置後失去存取權。網站只保存公開金鑰和學習紀錄。
+        通行密鑰由裝置管理。請啟用密鑰同步，避免更換裝置後失去存取權。
+        <a href="/privacy" target="_blank" rel="noopener">
+          隱私權政策 ↗
+        </a>
       </small>
       {error && <p role="alert">{error}</p>}
     </div>
@@ -241,5 +247,28 @@ export function Prompt({ q, v }: { q: Q; v: string }) {
         )}
       </button>
     </div>
+  );
+}
+
+export function Example({ q }: { q: Q }) {
+  const ref = officialExample(q);
+  if (!ref) return null;
+  return (
+    <details className="example">
+      <summary>{ref.attribution}</summary>
+      {ref.points.map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+      <small>
+        依{ref.source}整理。原文以國小類科為例，亦可採其他合理作法。
+      </small>
+      <a
+        target="_blank"
+        rel="noopener"
+        href="https://tqa.rcpet.edu.tw/TEA_Exam/TEA06.aspx"
+      >
+        官方檔案下載 → 試題範例 PDF 第 13 頁
+      </a>
+    </details>
   );
 }
