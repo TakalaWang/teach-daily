@@ -9,7 +9,7 @@
 [![試卷 348 份](https://img.shields.io/badge/試卷-348_份-106457)](https://teach.takalawang.dev/coverage.csv)
 [![題目 12,358 題](https://img.shields.io/badge/題目-12%2C358_題-106457)](#題庫範圍)
 
-**[開始練習](https://teach.takalawang.dev)**　·　[回報勘誤](https://github.com/TakalaWang/teach-daily/issues/new?template=question.yml)　·　[參與開發](CONTRIBUTING.md)　·　[維護手冊](docs/maintenance.md)
+**[開始練習](https://teach.takalawang.dev)**　·　[回報勘誤](https://github.com/TakalaWang/teach-daily/issues/new?template=question.yml)　·　[參與開發](CONTRIBUTING.md)　·　[維護手冊](docs/maintenance.md)　·　[更新紀錄](CHANGELOG.md)
 
 </div>
 

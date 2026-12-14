@@ -8,6 +8,10 @@ on:
       [
         "**.md",
         "LICENSE",
+        "renovate.json",
+        ".github/workflows/exam-watch.yml",
+        "tools/watch_exams.py",
+        "tools/test_watch_exams.py",
         "docs/**",
         ".github/ISSUE_TEMPLATE/**",
         ".github/PULL_REQUEST_TEMPLATE.md",
@@ -36,6 +40,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: DATA="$RUNNER_TEMP/papers" python3 -m unittest discover -s tools -p "test_*.py"
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit
       - name: Verify local D1, authentication and practice flows
