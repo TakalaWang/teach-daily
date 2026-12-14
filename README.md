@@ -5,6 +5,7 @@
 **用手機練習臺灣教師資格考試歷屆試題。免登入就能作答，交卷後逐題看解析。**
 
 [![CI & CD](https://github.com/TakalaWang/teach-daily/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TakalaWang/teach-daily/actions/workflows/ci.yml)
+[![程式碼授權 MIT](https://img.shields.io/badge/code-MIT-106457)](LICENSE)
 [![試卷 348 份](https://img.shields.io/badge/試卷-348_份-106457)](https://teach.takalawang.dev/coverage.csv)
 [![題目 12,358 題](https://img.shields.io/badge/題目-12%2C358_題-106457)](#題庫範圍)
 
@@ -102,6 +103,6 @@ main 的程式變更通過檢查後，流程會部署到 Cloudflare 並核對正
 
 ## 資料來源與授權
 
-原創程式碼尚未選定開源授權。專案內的 [SmoothUI 元件](src/smoothui/LICENSE) 保留原作者的 MIT 授權。
+本專案的原創程式碼採用 [MIT 授權](LICENSE)。專案內的 [SmoothUI 元件](src/smoothui/LICENSE) 保留原作者的 MIT 授權。
 
 試題、原卷圖檔、引文、官方答案和答題範例來自[題庫範圍](#題庫範圍)所列來源。這些資料與 AI 解析不納入程式碼授權。重製或散布前，請分別確認來源與使用條件。
