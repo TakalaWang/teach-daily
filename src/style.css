@@ -1531,3 +1531,16 @@ main:has(article) {
     animation: enter-question 0.2s ease-out;
   }
 }
+
+.suggest-edit {
+  width: fit-content;
+  margin: 4px 0 -8px auto;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 550;
+  gap: 6px;
+  color: var(--accent);
+}
+.suggest-edit:hover {
+  text-decoration: underline;
+}

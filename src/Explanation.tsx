@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Lightbulb } from "lucide-react";
+import { suggestionLink } from "./feedback";
+import { Lightbulb, Mail } from "lucide-react";
 import { QuestionText } from "./question";
 import type { Q } from "./study";
 
@@ -58,6 +59,10 @@ export function Explanation({ q }: { q: Q }) {
       <p>
         <QuestionText text={text} />
       </p>
+      <a className="suggest-edit" href={suggestionLink(q, text)}>
+        <Mail size={16} aria-hidden="true" />
+        建議修改
+      </a>
     </div>
   );
 }

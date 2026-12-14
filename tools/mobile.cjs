@@ -42,6 +42,16 @@ const { chromium, webkit } = require("@playwright/test"),
         } else await p.locator(".choices button").first().click();
         await p.locator(".result").waitFor();
         await p.locator(".explanation p").waitFor();
+        const feedback = new URL(
+          await p.locator(".suggest-edit").getAttribute("href"),
+        );
+        assert.equal(feedback.protocol, "mailto:");
+        assert.match(feedback.searchParams.get("subject"), /詳解修改建議/);
+        assert.match(
+          feedback.searchParams.get("body"),
+          /題目 ID：\d+-[a-f0-9]+-\d+/,
+        );
+        assert(!feedback.searchParams.get("body").includes("練習作答"));
         await p.waitForFunction(() => {
           const indicator = document.querySelector(
             '[data-slot="progress-indicator"]',
@@ -135,6 +145,7 @@ const { chromium, webkit } = require("@playwright/test"),
         await snap("results");
         await p.locator(".result-heading + .line").click();
         await p.locator(".sheet .explanation p").waitFor();
+        await p.locator(".sheet .suggest-edit").waitFor();
         await p.getByLabel("關閉", { exact: true }).click();
         await p.locator(".sheet").waitFor({ state: "detached" });
         await p
@@ -166,6 +177,10 @@ const { chromium, webkit } = require("@playwright/test"),
         await p.locator("textarea").fill("申論作答測試");
         await click("完成作答");
         await p.locator(".explanation p").waitFor();
+        const essayLink = new URL(
+          await p.locator(".suggest-edit").getAttribute("href"),
+        );
+        assert(!essayLink.searchParams.get("body").includes("申論作答測試"));
         await p.locator(".example summary").click();
         console.log(width, "passed");
         if (browser === chromium) {

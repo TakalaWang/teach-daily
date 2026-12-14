@@ -1,3 +1,4 @@
+import { contact } from "./feedback";
 import { Explanation } from "./Explanation";
 import { ExamPrep } from "./ExamPrep";
 import { Activity } from "react";
@@ -34,6 +35,7 @@ import {
   Grid2x2,
   ChevronLeft,
   ExternalLink,
+  Mail,
   LogIn,
   Timer,
   X,
@@ -874,6 +876,15 @@ function App({ initial }: { initial: Account }) {
                 </>
               )}
               <Install {...installation} />
+              <a
+                className="line"
+                href={`mailto:${contact}?subject=${encodeURIComponent("【教檢日常】網站建議")}`}
+              >
+                <span>
+                  寄信給站長<small>{contact}</small>
+                </span>
+                <Mail aria-hidden="true" />
+              </a>
               <a
                 className="line"
                 href="/privacy"
