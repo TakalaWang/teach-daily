@@ -940,6 +940,17 @@ function App({ initial }: { initial: Account }) {
               )}
               <a
                 className="line"
+                href="https://portaly.cc/TakalaWang"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>
+                  開發者的其他作品<small>GitHub · 幕間 OnStage · EMT</small>
+                </span>
+                <ExternalLink aria-hidden="true" />
+              </a>
+              <a
+                className="line"
                 href="https://portaly.cc/TakalaWang/support"
                 target="_blank"
                 rel="noopener noreferrer"

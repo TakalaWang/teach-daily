@@ -39,12 +39,21 @@ const { chromium, webkit } = require("@playwright/test"),
           await p.locator(".pick-scope").innerText(),
           "國小 · 全部科目",
         );
+        const projects = p.getByRole("link", { name: /開發者的其他作品/ });
         const coffee = p.getByRole("link", { name: /請我喝杯咖啡/ });
+        assert.equal(await projects.count(), 0);
         assert.equal(await coffee.count(), 0);
         await p
           .locator(width > 760 ? "header nav" : "footer nav")
           .getByText("我的")
           .click();
+        await projects.scrollIntoViewIfNeeded();
+        assert.equal(
+          await projects.getAttribute("href"),
+          "https://portaly.cc/TakalaWang",
+        );
+        assert.equal(await projects.getAttribute("target"), "_blank");
+        assert.equal(await projects.getAttribute("rel"), "noopener noreferrer");
         await coffee.scrollIntoViewIfNeeded();
         assert.equal(
           await coffee.getAttribute("href"),
@@ -55,6 +64,7 @@ const { chromium, webkit } = require("@playwright/test"),
         await p.locator(".brand").click();
         await click("開始練習");
         await p.locator(".stem").waitFor();
+        assert.equal(await projects.count(), 0);
         assert.equal(await coffee.count(), 0);
         assert.equal(
           await p.locator(".scope button").innerText(),
