@@ -65,7 +65,7 @@ describe("官方題庫", () => {
       expect(coords.every((n) => n > 0 && n < 100)).toBe(true);
     }
   });
-  it("核對雙解、送分與無解", () => {
+  it("核對雙解與送分", () => {
     const fire = qs.find(
       (q) =>
         q.p.year === "115 年" &&
@@ -86,11 +86,21 @@ describe("官方題庫", () => {
         "D",
       ),
     ).toBe(true);
-    expect(
-      qs
-        .filter((q) => q.o.length && !q.a)
-        .every((q) => q.p.year === "110 年" && q.n > 25),
-    ).toBe(true);
+  });
+  it("選擇題皆有答案，110 年國語文兩卷綜合題依各自題序計分", () => {
+    expect(qs.filter((q) => q.o.length && !q.a).map((q) => q.id)).toEqual([]);
+    for (const [paper, answers] of [
+      ["110-ad8ef3ac64eed4ab", "CACDBCDADB"],
+      ["110-233775fe72cc0067", "DBCABCACDB"],
+    ]) {
+      const items = qs.filter((q) => q.p.id === paper && q.part === "綜合題");
+      expect(items).toHaveLength(10);
+      items.forEach((q, i) => {
+        expect(q.n).toBe(i + 26);
+        for (const option of "ABCD")
+          expect(mark(q, option)).toBe(option === answers[i]);
+      });
+    }
   });
 });
 describe("個人化學習", () => {

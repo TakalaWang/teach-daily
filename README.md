@@ -53,7 +53,7 @@
 | ---: | ---: | ---: | ---: |
 | 336 份歷屆卷及 12 份範例 | 10,806 | 1,552 | 12,358 |
 
-資料來自[教育部歷屆試題](https://tqa.rcpet.edu.tw/TEA_Exam/TEA03.aspx)及[試題疑義釋復](https://tqa.rcpet.edu.tw/TEA_Exam/TEA04.aspx)。20 個選擇題欄位缺少可靠答案。圖表、特殊符號及題組可能有轉錄偏差，請對照原卷。歷屆法規適用時間不同，請留意題目年度。
+試題來自[教育部歷屆試題](https://tqa.rcpet.edu.tw/TEA_Exam/TEA03.aspx)及[試題疑義釋復](https://tqa.rcpet.edu.tw/TEA_Exam/TEA04.aspx)。全部選擇題均已收錄參考答案。圖表、特殊符號及題組可能有轉錄偏差，請對照原卷。歷屆法規適用時間不同，請留意題目年度。
 
 [官方答題範例](https://tqa.rcpet.edu.tw/TEA_Exam/TEA06.aspx)已整理至 112 年國小「課程教學與評量」非選第 3 題及中等學校同題。本站為獨立練習工具，成績僅供複習參考。
 
