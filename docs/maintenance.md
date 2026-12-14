@@ -84,9 +84,20 @@ npm run build
 | 108 年第二次幼兒發展與輔導第 11 題，蜂螫 | [NHS 昆蟲叮螫指引](https://www.nhs.uk/conditions/insect-bites-and-stings/) |
 | 99 年幼兒發展與輔導第 11 題，題幹數據與答案有疑義 | [MSD Manual 的 Apgar 評分表](https://www.msdmanuals.com/professional/pediatrics/perinatal-problems/neonatal-resuscitation) |
 
-## 公開儲存庫前
+## 自動偵測新試卷
 
-- 確認原創程式碼的授權與適用範圍，保留第三方授權。逐項核對 `public/original/`、題庫、解析、範例及截圖的再散布條件。若有不能公開的檔案，也要處理 Git 歷史與過去的發行包。
-- 掃描完整 Git 歷史、Actions 紀錄與附件，確認不含憑證、個人作答或測試帳號。若曾提交憑證，先撤銷並輪替。確認安全通報信箱適合公開。
-- 從乾淨的副本依[貢獻指南](../CONTRIBUTING.md)啟動訪客練習。確認外部 PR 無法取得部署金鑰，並檢查 main 分支的合併權限。
-- 確認 [Issue 表單](https://github.com/TakalaWang/teach-daily/issues/new/choose)、安全通報及授權連結後再切換公開狀態。
+[官方試卷檢查](https://github.com/TakalaWang/teach-daily/actions/workflows/exam-watch.yml)每天台北時間 08:17 排程執行，也能選 main 手動執行。檢查題庫最新年度的前一年起至官方最新年度，涵蓋同年多次考試。以考題 PDF 的 SHA-256 前 16 碼與題庫比對，跨類科共用卷只列一次。新版 PDF 也會通知，只有答案或釋復改動則不會。
+
+每批差異合併成一張 Issue，指派給 TakalaWang。已關閉的通知也會用來去重，編輯時請保留內文中的隱藏識別碼。下載或解析失敗會使工作失敗，請從 Actions 查閱紀錄。若 GitHub 因儲存庫長期無活動而停用排程，請從該頁重新啟用。通知不會自動變更題庫，請依上方「題庫更新」流程核對與匯入。
+
+本機預覽不會建立 Issue。從儲存庫根目錄執行以下指令。
+
+```sh
+export DATA="$(mktemp -d)"
+python3 tools/watch_exams.py
+python3 -m unittest discover -s tools -p 'test_*.py'
+```
+
+## 版本維護
+
+main 透過 PR 合併，須通過 Test and build。Renovate 設定於台北時間週一上午 8 點前建立例行更新 PR，同時最多三張，由維護者檢查後合併。發行前同步更新 package.json、鎖定檔與 [CHANGELOG](../CHANGELOG.md)，在通過 CI 的提交建立對應版本標籤與 GitHub Release。
