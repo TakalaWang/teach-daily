@@ -3,3 +3,6 @@ contact_links:
   - name: 安全與隱私通報
     url: https://github.com/TakalaWang/teach-daily/security/policy
     about: 涉及個資、帳戶或權限的問題請私下聯絡維護者。
+  - name: 著作權疑義與下架申請
+    url: https://github.com/TakalaWang/teach-daily/blob/main/NOTICE.md
+    about: 請透過文件中的信箱私下聯絡，避免在公開討論張貼權利證明或個人資料。
