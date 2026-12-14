@@ -2,15 +2,15 @@
 
 <div align="center">
 
-[![CI & CD](https://github.com/TakalaWang/teach-daily/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TakalaWang/teach-daily/actions/workflows/ci.yml)
+**用手機練習臺灣教師資格考試歷屆試題。免登入就能作答，交卷後逐題看解析。**
 
-**[開始練習](https://teach.takalawang.dev)**　·　[逐卷清冊](https://teach.takalawang.dev/coverage.csv)　·　[回報題目問題](https://github.com/TakalaWang/teach-daily/issues/new/choose)　·　[維護手冊](docs/maintenance.md)
+[![CI & CD](https://github.com/TakalaWang/teach-daily/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TakalaWang/teach-daily/actions/workflows/ci.yml)
+[![試卷 348 份](https://img.shields.io/badge/試卷-348_份-106457)](https://teach.takalawang.dev/coverage.csv)
+[![題目 12,358 題](https://img.shields.io/badge/題目-12%2C358_題-106457)](#題庫範圍)
+
+**[開始練習](https://teach.takalawang.dev)**　·　[回報勘誤](https://github.com/TakalaWang/teach-daily/issues/new?template=question.yml)　·　[參與開發](CONTRIBUTING.md)　·　[維護手冊](docs/maintenance.md)
 
 </div>
-
-## 用手機準備教檢
-
-首頁練習預設為國小全部科目，涵蓋各年度和題型。模擬考預設列出歷年完整試卷。點「開始練習」練十題，或先選報考類別和科目。想練習考場節奏，從「模擬考」選一份歷屆試卷，[查看題型並調整時間](docs/images/preparation.png)，再按「開始模擬考」。
 
 <p align="center">
   <img src="docs/images/start.png" width="24%" alt="首頁的報考類別與模擬考入口">
@@ -18,6 +18,10 @@
   <img src="docs/images/exam.png" width="24%" alt="模擬考試卷、題數與時間">
   <img src="docs/images/essay.png" width="24%" alt="分段顯示的申論小題與作答欄">
 </p>
+
+## 用手機準備教檢
+
+預設練習國小全部科目。按「開始練習」先做十題，或從「模擬考」選卷，[查看題型並調整時間](docs/images/preparation.png)。
 
 | 使用情境 | 操作方式 |
 | --- | --- |
@@ -28,6 +32,16 @@
 | 練習申論 | 保存作答、複製 AI 回饋指令，另行貼回評語。申論不計分，網站不會自動把答案傳給 AI。 |
 
 **訪客免登入。** 裝置會記住練習範圍，重新整理會清除訪客作答。用 Google 登入可儲存本回與跨裝置同步，並能在「我的」匯出或刪除資料。詳見[隱私權政策](https://teach.takalawang.dev/privacy)。
+
+## 參與專案
+
+| 我想… | 從這裡開始 |
+| --- | --- |
+| 幫忙校對 | 對照[逐卷清冊](https://teach.takalawang.dev/coverage.csv)，[回報題目或解析問題](https://github.com/TakalaWang/teach-daily/issues/new?template=question.yml) |
+| 改善操作 | [回報網站問題](https://github.com/TakalaWang/teach-daily/issues/new?template=bug.yml) 或 [提出功能建議](https://github.com/TakalaWang/teach-daily/issues/new?template=feature.yml) |
+| 修改程式 | 從[貢獻指南](CONTRIBUTING.md)找到對應元件、測試和送出 PR 的方式 |
+
+[社群守則](CODE_OF_CONDUCT.md) · [安全通報](SECURITY.md) · [資料來源與授權](#資料來源與授權)
 
 ## 逐題解析
 
@@ -85,3 +99,9 @@ npm run dev
 main 的程式變更通過檢查後，流程會部署到 Cloudflare 並核對正式站的前端版本、題庫、訪客狀態及 Google 登入設定。純文件更新略過正式部署。手動重跑請在 [Actions](https://github.com/TakalaWang/teach-daily/actions/workflows/ci.yml) 選擇 main。
 
 [部署與題庫更新](docs/maintenance.md) · [產品範圍](PRODUCT.md) · [介面設計](DESIGN.md) · [SmoothUI 授權](src/smoothui/LICENSE)
+
+## 資料來源與授權
+
+原創程式碼尚未選定開源授權。專案內的 [SmoothUI 元件](src/smoothui/LICENSE) 保留原作者的 MIT 授權。
+
+試題、原卷圖檔、引文、官方答案和答題範例來自[題庫範圍](#題庫範圍)所列來源。這些資料與 AI 解析不納入程式碼授權。重製或散布前，請分別確認來源與使用條件。

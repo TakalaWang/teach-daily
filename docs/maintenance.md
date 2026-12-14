@@ -83,3 +83,24 @@ npm run build
 | 111 年特教「學習者發展與適性輔導」第 4 題 | [教育部特殊教育學生及幼兒鑑定辦法](https://edu.law.moe.gov.tw/LawContent.aspx?id=FL009187)，請選歷史版本 |
 | 108 年第二次幼兒發展與輔導第 11 題，蜂螫 | [NHS 昆蟲叮螫指引](https://www.nhs.uk/conditions/insect-bites-and-stings/) |
 | 99 年幼兒發展與輔導第 11 題，題幹數據與答案有疑義 | [MSD Manual 的 Apgar 評分表](https://www.msdmanuals.com/professional/pediatrics/perinatal-problems/neonatal-resuscitation) |
+
+## 公開儲存庫前
+
+- 確認原創程式碼的授權與適用範圍，保留第三方授權。逐項核對 `public/original/`、題庫、解析、範例及截圖的再散布條件。若有不能公開的檔案，也要處理 Git 歷史與過去的發行包。
+- 掃描完整 Git 歷史、Actions 紀錄與附件，確認不含憑證、個人作答或測試帳號。若曾提交憑證，先撤銷並輪替。確認安全通報信箱適合公開。
+- 從乾淨的副本依[貢獻指南](../CONTRIBUTING.md)啟動訪客練習。確認外部 PR 無法取得部署金鑰，並檢查 main 分支的合併權限。
+- 確認 [Issue 表單](https://github.com/TakalaWang/teach-daily/issues/new/choose)、安全通報及授權連結後再切換公開狀態。
+
+### 啟用咖啡贊助
+
+先用登出狀態打開維護者提供的 Buy Me a Coffee 個人頁，確認收款對象。將下方兩處 USERNAME 換成該頁的帳號，依 [GitHub 贊助按鈕說明](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/displaying-a-sponsor-button-in-your-repository) 將設定放在預設分支的 `.github/FUNDING.yml`。
+
+```yaml
+buy_me_a_coffee: USERNAME
+```
+
+在 README 的「參與專案」加入以下按鈕，並確認兩個入口都指向同一位收款者。
+
+```md
+[![請我喝杯咖啡](https://img.shields.io/badge/請我喝杯咖啡-FFDD00?logo=buymeacoffee&logoColor=222222)](https://buymeacoffee.com/USERNAME)
+```

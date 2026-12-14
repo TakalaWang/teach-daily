@@ -1,0 +1,18 @@
+name: 功能提案
+description: 分享備考時碰到的困難和改善方式
+title: "[提案] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: situation
+    attributes:
+      label: 在什麼情境下遇到困難？
+      placeholder: 交卷後想複習算錯的數學題，現在需要…
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: 希望能怎麼操作？
+    validations:
+      required: true

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全與隱私通報
+    url: https://github.com/TakalaWang/teach-daily/security/policy
+    about: 涉及個資、帳戶或權限的問題請私下聯絡維護者。

@@ -1,0 +1,36 @@
+name: 題目、答案或解析勘誤
+description: 指出轉錄錯誤、缺圖、答案或解題疑點
+title: "[勘誤] "
+labels: [question]
+body:
+  - type: input
+    id: paper
+    attributes:
+      label: 哪一題？
+      placeholder: 112 年國小課程教學與評量，非選擇題第 3 題
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 需要核對的部分
+      multiple: true
+      options:
+        - 題幹或選項
+        - 圖表或題組
+        - 答案或計分
+        - 詳解或參考作答
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: 哪裡有疑問？建議如何修正？
+      description: 若附截圖，請先遮住帳號與個人作答。
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: 核對依據
+      description: 原卷頁碼、疑義釋復公告、法規版本或計算步驟。

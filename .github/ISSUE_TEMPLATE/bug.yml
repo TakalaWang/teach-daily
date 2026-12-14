@@ -1,0 +1,28 @@
+name: 網站操作問題
+description: 回報練習、模擬考、登入或同步異常
+title: "[操作] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 請勿貼上個資、Cookie 或驗證碼。涉及帳戶安全請依 [安全通報方式](https://github.com/TakalaWang/teach-daily/security/policy) 私下聯絡。
+  - type: input
+    id: environment
+    attributes:
+      label: 裝置與使用方式
+      placeholder: iPhone、Safari、從主畫面開啟、訪客
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 如何重現？
+      placeholder: 進入模擬考，選卷後調整時間，再按開始模擬考…
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 實際發生什麼？你預期看到什麼？
+    validations:
+      required: true
