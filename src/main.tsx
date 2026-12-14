@@ -945,7 +945,7 @@ function App({ initial }: { initial: Account }) {
                 rel="noopener noreferrer"
               >
                 <span>
-                  開發者的其他作品<small>GitHub · 幕間 OnStage · EMT</small>
+                  開發者的其他作品<small>幕間 OnStage · EMT</small>
                 </span>
                 <ExternalLink aria-hidden="true" />
               </a>

@@ -44,12 +44,6 @@
 
 [社群守則](CODE_OF_CONDUCT.md) · [安全通報](SECURITY.md) · [資料來源與授權](#資料來源與授權)
 
-### 支持開發者
-
-[![請我喝杯咖啡](https://img.shields.io/badge/☕_請我喝杯咖啡-DCF6E3?style=for-the-badge)](https://portaly.cc/TakalaWang/support)　[更多作品](https://portaly.cc/TakalaWang)
-
-教檢日常的功能都免費。若這個工具幫你省下備考時間，歡迎單次贊助 [TakalaWang](https://github.com/TakalaWang)，支持我維護開源專案。
-
 ## 逐題解析
 
 練習答完直接看[解題思路](docs/images/explanation.png)。模擬考交卷後，點結果頁的題目查看解析，漏答題也能看。申論、作文提供參考作答方向，另有官方範例的題目會分開標示。
