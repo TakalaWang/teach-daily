@@ -83,10 +83,10 @@ function App({ initial }: { initial: Account }) {
     [d, D] = useState(initial.data),
     [sync, S] = useState("");
   const prefs = user ? d.preferences : localStorage;
-  const [category, setCategory] = useState<string>(prefs.group ?? ""),
-    [subject, setSubject] = useState<string>(prefs.subject || ""),
-    [group, choose] = useState(category),
-    [r, R] = useState(() => loadRound(d, category, prefs.subject));
+  const [category, setCategory] = useState<string>(prefs.practiceGroup ?? "30"),
+    [subject, setSubject] = useState<string>(prefs.practiceSubject || ""),
+    [group, choose] = useState(""),
+    [r, R] = useState(() => loadRound(d, category, prefs.practiceSubject));
   const [preview, setPreview] = useState<Paper>();
   const listScroll = useRef(0);
   function prepare(p: Paper) {
@@ -230,12 +230,12 @@ function App({ initial }: { initial: Account }) {
     setSubject(sub);
     if (user)
       write([
-        ["preferences", "group", g],
-        ["preferences", "subject", sub],
+        ["preferences", "practiceGroup", g],
+        ["preferences", "practiceSubject", sub],
       ]);
     else {
-      localStorage.group = g;
-      localStorage.subject = sub;
+      localStorage.practiceGroup = g;
+      localStorage.practiceSubject = sub;
     }
   }
   function enter(preserve = false) {
@@ -303,9 +303,9 @@ function App({ initial }: { initial: Account }) {
     if (!a.user) throw Error("session");
     U(a.user);
     N(a.name);
-    const configured = a.data.preferences.subject != null;
-    const pref = configured ? a.data.preferences.group : category;
-    const sub = configured ? a.data.preferences.subject : subject;
+    const configured = a.data.preferences.practiceSubject != null;
+    const pref = configured ? a.data.preferences.practiceGroup : category;
+    const sub = configured ? a.data.preferences.practiceSubject : subject;
     choose(pref);
     setCategory(pref);
     setSubject(sub);
@@ -323,16 +323,16 @@ function App({ initial }: { initial: Account }) {
       const next = loadRound(
         a.data,
         pref,
-        configured ? sub : localStorage.subject,
+        configured ? sub : localStorage.practiceSubject,
       );
       R(next);
       showHome(!a.data.practice_sessions[next.id]);
       if (next.deadline) go(0);
     }
-    if (!configured && localStorage.subject != null)
+    if (!configured && localStorage.practiceSubject != null)
       changes.push(
-        ["preferences", "group", pref],
-        ["preferences", "subject", sub],
+        ["preferences", "practiceGroup", pref],
+        ["preferences", "practiceSubject", sub],
       );
     ref.current = apply(a.data, changes);
     D(ref.current);

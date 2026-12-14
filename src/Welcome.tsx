@@ -157,7 +157,7 @@ export function Welcome({
     <section className="landing">
       <StudyIllustration />
       <h1>
-        <RevealText>{resume ? "接著上次的進度" : "今天想練什麼？"}</RevealText>
+        <RevealText>教檢歷屆試題</RevealText>
       </h1>
       <button className="pick-scope" onClick={configure}>
         {scope}
