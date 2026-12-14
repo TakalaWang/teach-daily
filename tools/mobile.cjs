@@ -41,6 +41,7 @@ const { chromium, webkit } = require("@playwright/test"),
           await click("完成作答");
         } else await p.locator(".choices button").first().click();
         await p.locator(".result").waitFor();
+        await p.locator(".explanation p").waitFor();
         await p.waitForFunction(() => {
           const indicator = document.querySelector(
             '[data-slot="progress-indicator"]',
@@ -91,6 +92,7 @@ const { chromium, webkit } = require("@playwright/test"),
         await p.locator(".choices button").first().click();
         await p.locator(".choices button").nth(1).click();
         assert.equal(await p.locator(".result").count(), 0);
+        assert.equal(await p.locator(".explanation").count(), 0);
         await snap("quiz");
         if (width < 761) assert(await p.locator("footer nav").isVisible());
         const dialog = p.getByRole("alertdialog");
@@ -131,6 +133,10 @@ const { chromium, webkit } = require("@playwright/test"),
         await p.getByText("模擬考結果").waitFor();
         assert.equal(await p.locator(".section-times tbody tr").count(), 3);
         await snap("results");
+        await p.locator(".result-heading + .line").click();
+        await p.locator(".sheet .explanation p").waitFor();
+        await p.getByLabel("關閉", { exact: true }).click();
+        await p.locator(".sheet").waitFor({ state: "detached" });
         await p
           .locator(width > 760 ? "header nav" : "footer nav")
           .getByText("題庫")
@@ -159,6 +165,7 @@ const { chromium, webkit } = require("@playwright/test"),
         await p.locator(".paper-actions button").first().click();
         await p.locator("textarea").fill("申論作答測試");
         await click("完成作答");
+        await p.locator(".explanation p").waitFor();
         await p.locator(".example summary").click();
         console.log(width, "passed");
         if (browser === chromium) {
@@ -172,6 +179,11 @@ const { chromium, webkit } = require("@playwright/test"),
           await p.reload();
           await p.locator(".launch").click();
           await p.locator(".stem").waitFor();
+          if (await p.locator("article textarea").count()) {
+            await p.locator("article textarea").fill("離線作答");
+            await click("完成作答");
+          } else await p.locator(".choices button").first().click();
+          await p.locator(".explanation p").waitFor();
         }
         await p.close();
       }

@@ -319,6 +319,14 @@ for y, g, subject, n, a in json.loads(P("tools/rulings.json").read_text()):
             if q["o"]:
                 q["a"] = a
                 q["ruling"] = True
+by_id = {p["id"]: p for p in papers.values()}
+for key, changes in json.loads(P("tools/errata.json").read_text()).items():
+    paper_id, index = key.rsplit("-", 1)
+    questions = by_id[paper_id]["qs"]
+    if int(index) == len(questions):
+        questions.append(changes)
+    else:
+        questions[int(index)].update(changes)
 save(out / "bank.json", list(papers.values()))
 import csv
 

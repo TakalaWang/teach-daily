@@ -52,7 +52,9 @@ npm run build
 1. 按年度和報考類科查詢，下載官方 PDF，以文件雜湊比對共用試卷。archives.py 另列整包內額外檔案，需核對封面及答案年份。95 年幼兒發展、100 年幼兒園教育原理、102 年幼兒園教育原理採整包補正。請保留此次補正的來源檔案。
 2. 比對每年試題疑義決議，人工更新 tools/rulings.json。每行依序為場次、類科、科目關鍵字、選擇題號和修正答案。空類科代表適用各卷，AB 代表任一可接受，星號表示送分。切勿把申請人的主張當成委員會決議。
 3. catalog.py 分欄抽取 PDF，核對答案題號，以 WebP 呈現原卷。匯入後檢查 public/coverage.csv 的轉錄及配對異常、隨機抽驗並核對新增年度。正式題號識別碼由場次、試卷內容雜湊和卷內順序組成，更新既有卷前需核對作答紀錄關聯。
-4. 部署後在正式站用測試帳號驗證一回作答、重登、錯題、申論與刪除。不要將測試帳號留在正式站。
+4. 按原卷校正轉錄時，將變動欄位放在 `tools/errata.json`，鍵為完整題目 ID（卷內索引從 0 起）。必要時在 `tools/figures.py` 指定原卷頁碼。變更題目或答案時同步檢查 `public/explanations.json` 中對應的解題理由、計算和申論作答方向。不要以 AI 解析填補缺失的計分答案。
+5. 執行 `npm test` 核對題目與解析的 ID 集合。瀏覽器測試檢查作答後顯示、考試中隱藏及離線讀取，部署驗證比對正式站與建置產物的解析檔。
+6. 部署後在正式站用測試帳號驗證一回作答、重登、錯題、申論與刪除。不要將測試帳號留在正式站。
 
 ## 驗收紀錄
 
@@ -66,3 +68,16 @@ npm run build
 - 提交前使用 `npm ci` 與 Node.js 24。測試使用本機 D1。正式部署不會套用 schema.sql，不會清空現有使用者紀錄。
 - 若部署後驗證失敗，先在 Actions 查看失敗步驟與版本。確認服務異常時，可由 Cloudflare 的 Worker 部署紀錄回復上一個已知正常的版本，再提交修正。回復 Worker 不會回復資料庫。
 - CI 的瀏覽器測試使用訪客流程，登入檢查涵蓋無效請求及設定。真實 Google 同意畫面與跨裝置登入另行驗收。
+
+## 歷屆題目複核
+
+判分沿用當年答案及釋復。對照歷史題目時，另查原始法規的生效日。涉及健康與安全的舊題請查當前主管機關指引，勿將考題選項直接當成操作指示。
+
+| 題目 | 複核資料 |
+| --- | --- |
+| 115 年幼兒園「學習者發展與適性輔導」第 5 題，火災避難 | [內政部消防署說明](https://www.moi.gov.tw/News_Content.aspx?n=4&s=335768&sms=9009) |
+| 同卷第 10 題，腸病毒 | [疾管署常見問答](https://www.cdc.gov.tw/Category/QAPage/uWGc1UXjKbX7uC1uTG5_2Q) |
+| 112 年幼兒園「學習者發展與適性輔導」第 17、23 題 | [新竹臺大分院藥劑部](https://www.hch.gov.tw/?aid=626&iid=947&page_name=detail&pid=81)、[NIH 維生素 B12](https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/) |
+| 111 年特教「學習者發展與適性輔導」第 4 題 | [教育部特殊教育學生及幼兒鑑定辦法](https://edu.law.moe.gov.tw/LawContent.aspx?id=FL009187)，請選歷史版本 |
+| 108 年第二次幼兒發展與輔導第 11 題，蜂螫 | [NHS 昆蟲叮螫指引](https://www.nhs.uk/conditions/insect-bites-and-stings/) |
+| 99 年幼兒發展與輔導第 11 題，題幹數據與答案有疑義 | [MSD Manual 的 Apgar 評分表](https://www.msdmanuals.com/professional/pediatrics/perinatal-problems/neonatal-resuscitation) |

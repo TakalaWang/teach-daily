@@ -1,3 +1,4 @@
+import { Explanation } from "./Explanation";
 import { ExamPrep } from "./ExamPrep";
 import { Activity } from "react";
 import { Notice, useNotice } from "./Notice";
@@ -681,13 +682,14 @@ function App({ initial }: { initial: Account }) {
                           ? "官方送分"
                           : ok === null
                             ? q.o.length
-                              ? "無標準答案，不計分"
+                              ? "未取得官方答案，不計分"
                               : "已完成作答"
                             : ok
                               ? "答對了！"
                               : "答錯了，正解是 " + q.a.split("").join(" 或 ")}
                       </h2>
                       {q.ruling && <small>已依官方釋復修正</small>}
+                      <Explanation q={q} />
                       {ok === false && (
                         <div
                           className="reasons"
@@ -1047,6 +1049,17 @@ function App({ initial }: { initial: Account }) {
                     {letters[i]}　<QuestionText text={o} />
                   </p>
                 ))}
+                {detail.o.length > 0 && (
+                  <strong>
+                    {detail.a === "*"
+                      ? "官方送分"
+                      : detail.a
+                        ? "參考答案　" + detail.a.split("").join(" 或 ")
+                        : "未取得官方答案，不計分"}
+                  </strong>
+                )}
+                <Explanation q={detail} />
+                {!detail.o.length && <Example q={detail} />}
                 {attempts(detail).length === 0 && <p>這題尚未作答。</p>}
                 {attempts(detail).map((a) => (
                   <details key={a.id} open>
@@ -1056,12 +1069,8 @@ function App({ initial }: { initial: Account }) {
                     <p>
                       {a.v} {d.notes[detail.id + ":" + a.r]}
                     </p>
-                    {detail.a && (
-                      <p>參考答案　{detail.a === "*" ? "送分" : detail.a}</p>
-                    )}
                     {!detail.o.length && (
                       <>
-                        <Example q={detail} />
                         <Prompt q={detail} v={a.v} />
                         {user &&
                           note(

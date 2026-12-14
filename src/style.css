@@ -1248,7 +1248,18 @@ footer nav [data-slot="tabs-tab"] {
 .figure summary {
   color: var(--accent);
 }
+.figure .answer-mask {
+  position: absolute;
+  width: 4%;
+  height: 2.5%;
+  transform: translate(-50%, -50%);
+  background: white;
+}
+.figure img {
+  display: block;
+}
 .figure > div {
+  position: relative;
   overflow: hidden;
   border-radius: 12px;
 }
@@ -1486,5 +1497,37 @@ main:has(article) {
 @media (prefers-reduced-motion: no-preference) {
   .exam-prep {
     animation: enter-page 0.34s ease-out;
+  }
+}
+.explanation {
+  color: var(--ink);
+  font-size: var(--reading);
+  line-height: 1.8;
+  font-weight: 400;
+  margin: 16px 0;
+  text-align: left;
+}
+.explanation h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 650;
+  margin: 0 0 7px;
+}
+.explanation h3 span {
+  margin-left: auto;
+  font-weight: 450;
+  font-size: 13px;
+  color: var(--soft);
+}
+.explanation p {
+  margin: 0;
+  white-space: pre-line;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .explanation {
+    animation: enter-question 0.2s ease-out;
   }
 }

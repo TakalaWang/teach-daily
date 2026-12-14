@@ -12,6 +12,7 @@ async function get(path) {
 }
 
 const html = await readFile("dist/index.html", "utf8");
+const explanations = await readFile("dist/explanations.json");
 const bank = await readFile("dist/bank.json");
 for (let i = 0; i < 6; i++) {
   try {
@@ -24,12 +25,20 @@ for (let i = 0; i < 6; i++) {
     for (const icon of manifest.icons) await get(icon.src);
     const worker = await (await get("/sw.js")).text();
     assert(
-      worker.includes(script.slice(1)) && worker.includes("bank.json"),
+      worker.includes(script.slice(1)) &&
+        worker.includes("bank.json") &&
+        worker.includes("explanations.json"),
       "PWA cache does not match the release",
     );
     assert(
       bank.equals(Buffer.from(await (await get("/bank.json")).arrayBuffer())),
       "Question bank differs",
+    );
+    assert(
+      explanations.equals(
+        Buffer.from(await (await get("/explanations.json")).arrayBuffer()),
+      ),
+      "Explanations differ",
     );
     assert.equal((await (await get("/api/account")).json()).user, "");
     assert.match(

@@ -10,6 +10,7 @@ import {
   type Paper,
   type Attempt,
 } from "./study";
+import locations from "./figures.json";
 import { apply } from "./sync";
 const papers: Paper[] = JSON.parse(readFileSync("./public/bank.json", "utf8"));
 const qs = indexBank(papers);
@@ -35,6 +36,33 @@ describe("官方題庫", () => {
             true,
           );
       }
+    }
+  });
+  it("每題對應一則完整解析，沒有遺漏或失效的題號", () => {
+    const explanations: Record<string, string> = JSON.parse(
+      readFileSync("./public/explanations.json", "utf8"),
+    );
+    expect(Object.keys(explanations)).toHaveLength(qs.length);
+    const invalid = qs.filter(({ id }) => {
+      const text = explanations[id];
+      return (
+        typeof text !== "string" ||
+        text.trim().length < 25 ||
+        /待核對|待補充|^問題待解|^TODO|^[?？]|�/.test(text)
+      );
+    });
+    expect(invalid.map((q) => q.id)).toEqual([]);
+  });
+  it("107 年範例選擇題的題圖都有遮住印刷答案的位置", () => {
+    const figures: Record<string, number[]> = locations;
+    const samples = qs.filter((q) => q.o.length && q.id.startsWith("107-"));
+    expect(samples.length).toBeGreaterThan(0);
+    for (const q of samples) {
+      const [, , cols, ...coords] = figures[q.id];
+      expect(cols).toBe(1);
+      expect(coords.length).toBeGreaterThanOrEqual(2);
+      expect(coords.length % 2).toBe(0);
+      expect(coords.every((n) => n > 0 && n < 100)).toBe(true);
     }
   });
   it("核對雙解、送分與無解", () => {

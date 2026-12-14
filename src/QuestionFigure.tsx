@@ -8,7 +8,7 @@ export function QuestionFigure({ q }: { q: Q }) {
   const [failed, setFailed] = useState(false);
   const location = figures[q.id];
   if (!location) return null;
-  const [page, col, cols] = location;
+  const [page, col, cols, ...answers] = location;
   return (
     <details className="figure" open={q.t.startsWith("請依題圖")}>
       <summary>第 {q.n} 題圖文</summary>
@@ -30,6 +30,17 @@ export function QuestionFigure({ q }: { q: Q }) {
             src={`/original/${q.p.source}/${page}.webp`}
             alt={`第 ${q.n} 題所在試卷頁面`}
           />
+          {Array.from({ length: answers.length / 2 }, (_, i) => (
+            <span
+              key={i}
+              className="answer-mask"
+              aria-hidden="true"
+              style={{
+                left: answers[i * 2] + "%",
+                top: answers[i * 2 + 1] + "%",
+              }}
+            />
+          ))}
         </div>
       )}
     </details>

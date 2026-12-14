@@ -20,6 +20,7 @@ export default defineConfig({
           "index.html",
           "assets/*.{css,js}",
           "bank.json",
+          "explanations.json",
           "*.png",
           "logo.svg",
           "manifest.webmanifest",
