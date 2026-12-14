@@ -19,6 +19,11 @@ for (let i = 0; i < 6; i++) {
     const live = await (await get("/")).text();
     const script = html.match(/src="(\/assets\/[^"]+\.js)"/)[1];
     assert(live.includes(script), "Production bundle has not updated yet");
+    assert(live.includes(`rel="canonical" href="${origin}/"`));
+    const sitemap = await (await get("/sitemap.xml")).text();
+    assert(sitemap.includes(`<loc>${origin}/</loc>`));
+    const robots = await (await get("/robots.txt")).text();
+    assert(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
     await get(script);
     const manifest = await (await get("/manifest.webmanifest")).json();
     assert.equal(manifest.display, "standalone");
