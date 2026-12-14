@@ -27,6 +27,7 @@ import {
   BookOpen,
   History,
   UserRound,
+  Coffee,
   Settings2,
   Bookmark,
   StickyNote,
@@ -937,6 +938,17 @@ function App({ initial }: { initial: Account }) {
                   <Line go={() => logout(true)}>刪除帳號及紀錄</Line>
                 </>
               )}
+              <a
+                className="line"
+                href="https://portaly.cc/TakalaWang/support"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>
+                  請我喝杯咖啡<small>自願支持開發者 · 所有功能免費</small>
+                </span>
+                <Coffee aria-hidden="true" />
+              </a>
             </section>
           )}
         </motion.main>

@@ -39,8 +39,23 @@ const { chromium, webkit } = require("@playwright/test"),
           await p.locator(".pick-scope").innerText(),
           "國小 · 全部科目",
         );
+        const coffee = p.getByRole("link", { name: /請我喝杯咖啡/ });
+        assert.equal(await coffee.count(), 0);
+        await p
+          .locator(width > 760 ? "header nav" : "footer nav")
+          .getByText("我的")
+          .click();
+        await coffee.scrollIntoViewIfNeeded();
+        assert.equal(
+          await coffee.getAttribute("href"),
+          "https://portaly.cc/TakalaWang/support",
+        );
+        assert.equal(await coffee.getAttribute("rel"), "noopener noreferrer");
+        await snap("profile");
+        await p.locator(".brand").click();
         await click("開始練習");
         await p.locator(".stem").waitFor();
+        assert.equal(await coffee.count(), 0);
         assert.equal(
           await p.locator(".scope button").innerText(),
           "國小 · 全部科目",
