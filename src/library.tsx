@@ -53,30 +53,32 @@ function PaperRow({
     </div>
   );
 }
-export function Exams({ papers, group, choose, prepare }: Picker) {
+export function Exams({ papers, prepare }: Pick<Picker, "papers" | "prepare">) {
+  const [group, choose] = useState("");
   const available = papers.filter(
     (p) => p.key && p.mins && (!group || p.groups.includes(group)),
   );
   const years = [...new Set(available.map((p) => p.year))];
-  const [year, setYear] = useState(years[0]);
-  const current = years.includes(year) ? year : years[0];
+  const [year, setYear] = useState("");
+  const current = years.includes(year) ? year : "";
+  const results = available.filter((p) => !current || p.year === current);
+  const { limit, more } = usePages(group + ":" + current, 24, results.length);
   return (
     <section className="exam-list">
       <h1>模擬考</h1>
       <div className="filters">
         <Group v={group} set={choose} />
-        <Filter name="年度" value={current} options={years} set={setYear} />
+        <Filter
+          name="年度"
+          value={current}
+          options={["", ...years]}
+          set={setYear}
+        />
       </div>
-      {available
-        .filter((p) => p.year === current)
-        .map((p) => (
-          <PaperRow
-            key={p.id}
-            p={p}
-            count={p.qs.length}
-            run={() => prepare(p)}
-          />
-        ))}
+      {results.slice(0, limit).map((p) => (
+        <PaperRow key={p.id} p={p} count={p.qs.length} run={() => prepare(p)} />
+      ))}
+      {more}
     </section>
   );
 }

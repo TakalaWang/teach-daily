@@ -80,7 +80,7 @@ function App({ initial }: { initial: Account }) {
     [d, D] = useState(initial.data),
     [sync, S] = useState("");
   const prefs = user ? d.preferences : localStorage;
-  const [category, setCategory] = useState<string>(prefs.group ?? "30"),
+  const [category, setCategory] = useState<string>(prefs.group ?? ""),
     [subject, setSubject] = useState<string>(prefs.subject || ""),
     [group, choose] = useState(category),
     [r, R] = useState(() => loadRound(d, category, prefs.subject));
@@ -368,7 +368,9 @@ function App({ initial }: { initial: Account }) {
   const groupsUI = <Group v={group} set={choose} />;
   const setup = <Setup all={all} begin={begin} />;
   const range =
-    (groups[category] || "全部類別") + " · " + (subject || "全部科目");
+    !category && !subject
+      ? "全部題目"
+      : (groups[category] || "全部類別") + " · " + (subject || "全部科目");
   const login = (
     <button className="outline" onClick={() => enter(active)}>
       <LogIn />
@@ -512,7 +514,7 @@ function App({ initial }: { initial: Account }) {
           )}
           {tab === 4 && (
             <Activity mode={preview ? "hidden" : "visible"}>
-              <Exams {...{ papers, group, choose, prepare }} />
+              <Exams {...{ papers, prepare }} />
             </Activity>
           )}
           {tab === 0 && !welcome && !r.end && (

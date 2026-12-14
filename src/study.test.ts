@@ -66,10 +66,14 @@ describe("官方題庫", () => {
   });
 });
 describe("個人化學習", () => {
-  it("訪客首題與類科範圍", () => {
+  it("預設涵蓋各年度、各類科與非選擇題", () => {
     const a = daily(qs, empty(), "");
-    expect(a[0].p.groups).toHaveLength(5);
-    expect(a[0].n).toBe(12);
+    const mixed = [
+      qs.find((q) => !q.o.length)!,
+      qs.find((q) => parseInt(q.p.year) < 100 && q.o.length)!,
+      qs.find((q) => q.p.groups.includes("40"))!,
+    ];
+    expect(new Set(daily(mixed, empty(), ""))).toEqual(new Set(mixed));
     expect(new Set(a).size).toBe(10);
     expect(
       daily(qs, empty(), "30").every((q) => q.p.groups.includes("30")),

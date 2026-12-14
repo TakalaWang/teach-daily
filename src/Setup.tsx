@@ -43,13 +43,7 @@ export function Setup({
 
   const subjects = new Set(
     all
-      .filter(
-        (q) =>
-          q.o.length &&
-          q.a &&
-          q.a !== "*" &&
-          (!category || q.p.groups.includes(category)),
-      )
+      .filter((q) => !category || q.p.groups.includes(category))
       .map((q) => q.p.sub),
   );
   return (

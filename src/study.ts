@@ -152,9 +152,6 @@ export function daily(
   );
   const pool = all.filter(
     (q) =>
-      q.a &&
-      q.o.length &&
-      q.a !== "*" &&
       (!group || q.p.groups.includes(group)) &&
       (!subject || q.p.sub === subject),
   );
@@ -165,21 +162,8 @@ export function daily(
       rank(a) - rank(b) ||
       +new Date(d.review_cards[a.id].due) - +new Date(d.review_cards[b.id].due),
   );
-  const fresh = pool.filter((q) => !latest.has(q.id) && q.simple);
-  const primary = fresh.filter((q) => parseInt(q.p.year) >= 110);
-  const first = group
-    ? undefined
-    : primary.find(
-        (q) => q.n === 12 && q.p.year === "115 年" && q.p.groups.length === 5,
-      );
-  const batch = [
-    ...due,
-    ...(!latest.size && first ? [first] : []),
-    ...shuffle(primary),
-    ...shuffle(fresh),
-    ...shuffle(pool.filter((q) => !latest.has(q.id))),
-  ];
-  return [...new Set(batch)].slice(0, 10);
+  const fresh = pool.filter((q) => !latest.has(q.id));
+  return [...new Set([...due, ...shuffle(fresh)])].slice(0, 10);
 }
 export function prompt(q: Q, v: string, mode: string) {
   const ref = officialExample(q);

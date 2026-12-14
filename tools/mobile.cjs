@@ -26,23 +26,20 @@ const { chromium, webkit } = require("@playwright/test"),
         await p.goto(process.argv[2] || "http://localhost:8787");
         await p.locator(".launch").waitFor();
         await snap("welcome");
-        assert.equal(
-          await p.locator(".pick-scope").innerText(),
-          "國小 · 全部科目",
-        );
+        assert.equal(await p.locator(".pick-scope").innerText(), "全部題目");
         await click("開始練習");
         await p.locator(".stem").waitFor();
-        assert.equal(
-          await p.locator(".scope button").innerText(),
-          "國小 · 全部科目",
-        );
+        assert.equal(await p.locator(".scope button").innerText(), "全部題目");
         await p.locator(".brand").click();
         await p.locator(".pick-scope").click();
         await click("國小");
         await snap("subjects");
         await click("數學能力測驗");
         await p.locator(".stem").waitFor();
-        await p.locator(".choices button").first().click();
+        if (await p.locator("article textarea").count()) {
+          await p.locator("article textarea").fill("練習作答");
+          await click("完成作答");
+        } else await p.locator(".choices button").first().click();
         await p.locator(".result").waitFor();
         await p.waitForFunction(() => {
           const indicator = document.querySelector(
@@ -64,6 +61,16 @@ const { chromium, webkit } = require("@playwright/test"),
           .getByText("模擬考")
           .click();
         await p.locator(".exam-list").waitFor();
+        await p.getByLabel("類別 · 全部類別").waitFor();
+        await p.getByLabel("年度 · 全部年度").waitFor();
+        await p
+          .locator(".exam-list .paper-row")
+          .nth(23)
+          .scrollIntoViewIfNeeded();
+        await p
+          .locator(".exam-list .paper-row")
+          .nth(24)
+          .waitFor({ state: "attached" });
         await snap("exams");
         await p.locator(".exam-list .paper-actions button").first().click();
         const mins = p.locator("#exam-minutes");
