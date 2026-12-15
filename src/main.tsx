@@ -1,3 +1,4 @@
+import { listen, trackClient } from "./runtime-errors";
 import { contact } from "./feedback";
 import { Explanation } from "./Explanation";
 import { ExamPrep } from "./ExamPrep";
@@ -62,7 +63,11 @@ import { api, apply, queue, account, type Account } from "./sync";
 import { Line, Group, Login, Prompt, Sheet, letters, title, date } from "./ui";
 import { Exams, Library, Reviews, Stats } from "./library";
 import "./style.css";
-const root = createRoot(document.getElementById("root")!);
+listen();
+const root = createRoot(document.getElementById("root")!, {
+  onUncaughtError: trackClient,
+  onRecoverableError: trackClient,
+});
 const tabs = ["練習", "題庫", "複習", "我的", "模擬考"],
   icons = [Sun, BookOpen, History, UserRound, Timer];
 let papers: Paper[], all: Q[], by: Map<string, Q>;

@@ -1,5 +1,6 @@
 {
   "name": "teach-daily",
+  "observability": { "logs": { "enabled": true, "invocation_logs": false } },
   "main": "src/server.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],

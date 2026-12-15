@@ -40,3 +40,11 @@ npm run dev -- --port 8787
 3. 向 main 送出 PR，連結相關 Issue。CI 會另外測試本機 D1、Chromium 和 WebKit，無須自行部署。
 
 請只提交有權分享的內容，並標明第三方來源。討論請遵守[社群守則](CODE_OF_CONDUCT.md)。
+
+## Releases and diagnostics
+
+Use Conventional Commits for squash titles. A `fix` increments the patch version, a `feat` the minor version and a breaking change the major version. Release Please maintains a version PR on main. Review the changelog and CI before merging it to publish a GitHub Release and tag.
+
+Lighthouse CI audits the local production build of the homepage three times. The median must reach 75 for performance, 90 for accessibility and 90 for SEO. Download the Lighthouse artifact from the CI run within seven days.
+
+Search Cloudflare Workers Logs for `runtime_error`. Browser exceptions and rejected promises are grouped by error type and generated line/column, up to five distinct reports per page load. Treat browser events as untrusted. The reporter omits messages, URLs, raw stacks and user content. Server events include the operation. Run `node --test .github/check-errors.mjs` to verify the payload locally.

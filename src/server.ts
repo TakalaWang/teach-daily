@@ -1,3 +1,6 @@
+import { routePath } from "hono/route";
+import { HTTPException } from "hono/http-exception";
+import { receive, trackServer } from "./runtime-errors";
 import { empty } from "./study";
 import { Hono } from "hono";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
@@ -36,6 +39,13 @@ app.use("*", bodyLimit({ maxSize: 512000 }), async (c, next) => {
     return c.text("拒絕跨站請求", 403);
   await next();
 });
+app.onError((err, c) => {
+  if (err instanceof HTTPException && err.status < 500)
+    return err.getResponse();
+  trackServer(err, routePath(c));
+  return c.text("服務暫時無法使用", 500);
+});
+app.post("/api/errors", (c) => receive(c.req.raw));
 app.get("/api/auth/config", (c) =>
   c.json({ client: c.env.GOOGLE_CLIENT_ID || "" }),
 );
