@@ -43,8 +43,10 @@ npm run dev -- --port 8787
 
 ## Releases and diagnostics
 
-Use Conventional Commits for squash titles. A `fix` increments the patch version, a `feat` the minor version and a breaking change the major version. Release Please maintains a version PR on main. Review the changelog and CI before merging it to publish a GitHub Release and tag.
+Use Conventional Commits for squash titles. A `fix` increments the patch version, a `feat` the minor version and a breaking change the major version. Release Please maintains a version PR on main. Verified bot release PRs merge after CI. The resulting tag and GitHub Release are published automatically. Renovate may merge minor and patch updates after required checks. Major dependency upgrades and external contributions still need a maintainer.
 
 Lighthouse CI audits the local production build of the homepage three times. The median must reach 75 for performance, 90 for accessibility and 90 for SEO. Download the Lighthouse artifact from the CI run within seven days.
 
 Search Cloudflare Workers Logs for `runtime_error`. Browser exceptions and rejected promises are grouped by error type and generated line/column, up to five distinct reports per page load. Treat browser events as untrusted. The reporter omits messages, URLs, raw stacks and user content. Server events include the operation. Run `node --test .github/check-errors.mjs` to verify the payload locally.
+
+The Worker deployment snapshots the serving version before publishing. A failed production check restores that version only if the failed version is still serving all traffic. D1 data stays in place. Failed main workflows open an assigned issue.
