@@ -1,5 +1,12 @@
 # 更新紀錄
 
+## [1.1.0](https://github.com/TakalaWang/teach-daily/compare/v1.0.0...v1.1.0) (2026-12-15)
+
+
+### Features
+
+* automate releases, report runtime errors and audit pages with Lighthouse CI ([#5](https://github.com/TakalaWang/teach-daily/issues/5)) ([3555f14](https://github.com/TakalaWang/teach-daily/commit/3555f14848ba241bbd730e8fc005f403b7c2417f))
+
 ## [1.0.0](https://github.com/TakalaWang/teach-daily/releases/tag/v1.0.0) · 2026-12-15
 
 首次正式發行，支援手機與桌面瀏覽器，可安裝為 PWA。
