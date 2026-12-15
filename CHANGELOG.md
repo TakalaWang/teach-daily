@@ -1,5 +1,17 @@
 # 更新紀錄
 
+## [1.2.0](https://github.com/TakalaWang/teach-daily/compare/v1.1.0...v1.2.0) (2026-12-15)
+
+
+### Features
+
+* automate verified releases and production recovery ([#8](https://github.com/TakalaWang/teach-daily/issues/8)) ([e5ae0a8](https://github.com/TakalaWang/teach-daily/commit/e5ae0a8d31e073ef1e70429b2868c6bc4b1850c2))
+
+
+### Bug Fixes
+
+* run required PR checks on validated automation commits ([#10](https://github.com/TakalaWang/teach-daily/issues/10)) ([8f41019](https://github.com/TakalaWang/teach-daily/commit/8f4101950e87ab8d36ea767e6e0018a47225639d))
+
 ## [1.1.0](https://github.com/TakalaWang/teach-daily/compare/v1.0.0...v1.1.0) (2026-12-15)
 
 
