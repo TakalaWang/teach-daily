@@ -6,9 +6,9 @@
         "chromeFlags": "--no-sandbox"
       },
       "url": [
-        "http://localhost:8787/"
+        "http://localhost:8790/"
       ],
-      "startServerCommand": "npm run dev -- --port 8787",
+      "startServerCommand": "npm run dev -- --port 8790",
       "startServerReadyPattern": "Ready on"
     },
     "assert": {

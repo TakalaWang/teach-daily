@@ -46,8 +46,9 @@ jobs:
       - name: Verify local D1, authentication and practice flows
         run: |
           npx wrangler d1 execute teach-daily --local --file schema.sql -y
-          npm run dev -- --port 8787 > "$RUNNER_TEMP/worker.log" 2>&1 &
-          trap 'kill $! || true' EXIT
+          setsid npm run dev -- --port 8787 > "$RUNNER_TEMP/worker.log" 2>&1 &
+          worker_pid=$!
+          trap 'kill -- -"$worker_pid" || true' EXIT
           curl --retry 20 --retry-delay 1 --retry-connrefused -fsS http://localhost:8787/api/account >/dev/null || { cat "$RUNNER_TEMP/worker.log"; exit 1; }
           node tools/account.cjs
           node tools/mobile.cjs
