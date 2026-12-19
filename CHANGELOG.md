@@ -1,5 +1,12 @@
 # 更新紀錄
 
+## [1.2.1](https://github.com/TakalaWang/teach-daily/compare/v1.2.0...v1.2.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* require Node 26.15.1 or later on the 26.x line ([#13](https://github.com/TakalaWang/teach-daily/issues/13)) ([42aeb94](https://github.com/TakalaWang/teach-daily/commit/42aeb94315ceab54260a9cd9e473e945b6fe0654))
+
 ## [1.2.0](https://github.com/TakalaWang/teach-daily/compare/v1.1.0...v1.2.0) (2026-12-15)
 
 
