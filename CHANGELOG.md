@@ -1,5 +1,12 @@
 # 更新紀錄
 
+## [1.2.2](https://github.com/TakalaWang/teach-daily/compare/v1.2.1...v1.2.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **deps:** update compatible updates ([#15](https://github.com/TakalaWang/teach-daily/issues/15)) ([440b79f](https://github.com/TakalaWang/teach-daily/commit/440b79f2abcb0c572b8c087d4484bd1308cf7a97))
+
 ## [1.2.1](https://github.com/TakalaWang/teach-daily/compare/v1.2.0...v1.2.1) (2026-12-19)
 
 
