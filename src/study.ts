@@ -81,6 +81,11 @@ export const topics =
   "皮亞傑 維高斯基 布魯納 鷹架 建構主義 課程設計 差異化教學 合作學習 教學法 形成性評量 信度 效度 常態分配 班級經營 行為主義 正增強 學習動機 自我效能 道德發展 依附 認知發展 融合教育 個別化教育 特殊教育法 自閉症 學習障礙 資優 教師法 教育基本法 教育機會均等 教育哲學 教育社會學 多元文化 性別平等 諮商 親師 幼兒園教保活動課程大綱 幼兒發展 機率 面積 分數 修辭 成語 讀音 字音 字形".split(
     " ",
   );
+function topicFor(q: Item, subject: string) {
+  const text = q.t + q.o.join("");
+  return topics.find((topic) => text.includes(topic)) ?? subject;
+}
+
 export const indexBank = (papers: Paper[]) =>
   papers.flatMap((p) =>
     p.qs.map((q, i) => ({
@@ -99,7 +104,7 @@ export const indexBank = (papers: Paper[]) =>
         .replace(/試題至此為止[。！]?$/u, ""),
       id: p.id + "-" + i,
       p,
-      topic: topics.find((x) => (q.t + q.o.join("")).includes(x)) || p.sub,
+      topic: topicFor(q, p.sub),
     })),
   );
 export const mark = (q: Q, v: string) =>
