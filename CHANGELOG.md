@@ -1,5 +1,12 @@
 # 更新紀錄
 
+## [1.2.4](https://github.com/TakalaWang/teach-daily/compare/v1.2.3...v1.2.4) (2026-12-28)
+
+
+### Performance Improvements
+
+* prevent startup layout shift and reuse question text during indexing ([#20](https://github.com/TakalaWang/teach-daily/issues/20)) ([cb4a4e4](https://github.com/TakalaWang/teach-daily/commit/cb4a4e4b70fbb50272c9aafa34cf4a5c73379ae2))
+
 ## [1.2.3](https://github.com/TakalaWang/teach-daily/compare/v1.2.2...v1.2.3) (2026-12-27)
 
 
